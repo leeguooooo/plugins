@@ -151,12 +151,12 @@
     {
       "name": "motion-use",
       "description": "Directed local films for AI agents: authored shot plans, exact-time animation, Chinese/English and landscape/portrait outputs, default narration, audio timing and delivered-MP4 verification. HyperFrames CLI + agent skill; scene templates remain optional.",
-      "version": "0.28.0",
+      "version": "0.30.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/motion-use.git",
-        "ref": "v0.28.0"
+        "ref": "v0.30.1"
       },
       "homepage": "https://github.com/leeguooooo/motion-use",
       "dependencies": [
@@ -167,12 +167,12 @@
     {
       "name": "mail-use",
       "description": "Email for AI agents — read, search, send and triage Gmail / QQ / 163 / any IMAP from the CLI or MCP. Part of the *-use family.",
-      "version": "4.0.0",
+      "version": "4.0.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/mail-use.git",
-        "ref": "v4.0.0"
+        "ref": "v4.0.1"
       },
       "homepage": "https://github.com/leeguooooo/mail-use",
       "skills": [
