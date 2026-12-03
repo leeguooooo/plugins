@@ -1,4 +1,6 @@
 name: Test
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 on:
   pull_request:
@@ -7,7 +9,9 @@ on:
 
 jobs:
   installers:
-    runs-on: ubuntu-latest
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - uses: actions/checkout@v4
       - run: sh tests/install-use-family.test.sh
@@ -18,6 +22,17 @@ jobs:
       - run: sh tests/skill-frontmatter.test.sh
       - name: use.py copies stay identical
         run: cmp plugins/use-manager/scripts/use.py plugins/use-family/scripts/use.py
+      - name: PowerShell (self-hosted Mac has none)
+        if: runner.os == 'macOS'
+        run: |
+          command -v pwsh >/dev/null && exit 0
+          v=7.7.0 d="$HOME/.cache/ci-tools/pwsh-7.7.0"
+          if [ ! -x "$d/pwsh" ]; then
+            mkdir -p "$d"
+            curl -fsSL "https://github.com/PowerShell/PowerShell/releases/download/v$v/powershell-$v-osx-arm64.tar.gz" | tar -xz -C "$d"
+            chmod +x "$d/pwsh"
+          fi
+          echo "$d" >> "$GITHUB_PATH"
       - name: install-use-family.ps1 parses
         shell: pwsh
         run: |
@@ -28,21 +43,37 @@ jobs:
           }
 
   use-manager:
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        os: ${{ fromJSON(vars.USE_HOSTED_RUNNERS == 'true' && '["ubuntu-latest","macos-latest","windows-latest"]' || '["build"]') }}
+    runs-on: ${{ matrix.os == 'build' && fromJSON('["self-hosted","build"]') || matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         with:
           python-version: '3.11'
+      # setup-python cannot install into a self-hosted Mac's tool cache: an isolated uv venv instead.
+      - uses: astral-sh/setup-uv@v6
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        with:
+          enable-cache: false
+      - name: Python venv (self-hosted)
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        env:
+          PY: '3.11'
+        run: |
+          uv venv --seed --python "$PY" "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
       - run: python -m unittest discover -s tests -p 'test_use_manager.py' -v
 
   prepare-release:
     needs: [installers, use-manager]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     permissions:
       contents: write
     concurrency:
