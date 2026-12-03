@@ -1,4 +1,6 @@
 name: Marketplace maintenance
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 # Hourly self-maintenance for this marketplace (source repos' release scripts also
 # dispatch it right after publishing). marketplace.json is the single
@@ -28,7 +30,7 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     permissions:
       contents: write
       issues: write

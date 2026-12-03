@@ -1,4 +1,6 @@
 name: Release use manager
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 on:
   push:
     tags: ['use-v*']
@@ -19,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -27,8 +29,22 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-python@v5
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         with:
           python-version: '3.11'
+      # setup-python cannot install into a self-hosted Mac's tool cache: an isolated uv venv instead.
+      - uses: astral-sh/setup-uv@v6
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        with:
+          enable-cache: false
+      - name: Python venv (self-hosted)
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        env:
+          PY: '3.11'
+        run: |
+          uv venv --seed --python "$PY" "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
       - run: python -m unittest discover -s tests -p 'test_use_manager.py' -v
       - name: Package the self-contained standard-library CLI
         run: |
@@ -39,7 +55,7 @@ jobs:
           python3 -c 'import json,os; v=os.environ["TAG"].removeprefix("use-v"); assert all(json.load(open(f"plugins/{n}/.claude-plugin/plugin.json"))["version"] == v for n in ("use-manager","use-family"))'
           mkdir dist
           tar -czf "dist/$TAG.tar.gz" -C plugins/use-manager/scripts use.py
-          (cd dist && sha256sum "$TAG.tar.gz" > "$TAG.tar.gz.sha256")
+          (cd dist && if command -v sha256sum >/dev/null; then sha256sum "$TAG.tar.gz"; else shasum -a 256 "$TAG.tar.gz"; fi > "$TAG.tar.gz.sha256")
       - name: Publish immutable release assets
         env:
           GH_TOKEN: ${{ github.token }}
