@@ -54,12 +54,12 @@
     {
       "name": "chrome-use",
       "description": "Browser automation CLI for AI agents — drive a real, logged-in Chrome with snapshot/@ref structured reads, stealth, and multi-agent tab isolation. The skill teaches agents the CLI; an MCP server mode (chrome-use mcp) covers no-shell hosts.",
-      "version": "1.5.297",
+      "version": "1.5.298",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chrome-use.git",
-        "ref": "v1.5.297"
+        "ref": "v1.5.298"
       },
       "homepage": "https://github.com/leeguooooo/chrome-use",
       "skills": [
@@ -267,12 +267,12 @@
     {
       "name": "wechat-use",
       "description": "WeChat CLI and MCP for macOS Apple Silicon and experimental Windows x64. Windows includes a standalone runtime without system Python; macOS also supports HTTP Bridge and Wechaty.",
-      "version": "1.19.38",
+      "version": "1.19.42",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/wechat-use.git",
-        "ref": "v1.19.38"
+        "ref": "v1.19.42"
       },
       "homepage": "https://github.com/leeguooooo/wechat-use",
       "strict": true,
