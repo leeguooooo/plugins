@@ -284,12 +284,12 @@
     {
       "name": "profile-use",
       "description": "Safely fill registration, signup, checkout, banking, KYC, and onboarding forms from a private local personal profile — privacy-first, consent before submission.",
-      "version": "0.4.2",
+      "version": "0.4.4",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/profile-use.git",
-        "ref": "v0.4.2"
+        "ref": "v0.4.4"
       },
       "homepage": "https://github.com/leeguooooo/profile-use",
       "skills": [
