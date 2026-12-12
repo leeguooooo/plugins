@@ -46,6 +46,8 @@ jobs:
           python3 - <<'EOF'
           import json, os, re, urllib.request, urllib.error, pathlib
 
+          from scripts.release_ready import REQUIRED, ready
+
           TOKEN = os.environ.get("GH_TOKEN", "")
 
           def fetch(url, headers=None):
@@ -132,6 +134,12 @@ jobs:
               if not v:
                   continue
               tag = f"v{v}"
+              if repo in REQUIRED and src.get("ref") != tag:
+                  txt = fetch(f"https://api.github.com/repos/{repo}/releases/tags/{tag}",
+                              {"Authorization": f"Bearer {TOKEN}"} if TOKEN else {})
+                  if not ready(repo, tag, json.loads(txt) if txt else None):
+                      print(f"Waiting for published binaries and checksums: {repo}@{tag}")
+                      continue
               if tag_exists(repo, tag):
                   if v != entry.get("version") or src.get("ref") != tag:
                       changed.append(f'{entry["name"]}: {entry.get("version")} -> {v} ({tag})')
@@ -197,6 +205,7 @@ jobs:
 
       - name: Commit & push
         run: |
+          if [ -n "$HEALTH_ERRORS" ]; then echo "::error::$HEALTH_ERRORS"; exit 1; fi
           if [ -z "$SYNC_SUMMARY" ]; then
             echo "Nothing to commit"
             exit 0

@@ -1,0 +1,27 @@
+"""Required assets for binary plugins whose tags start asynchronous builds."""
+
+REQUIRED = {
+    "leeguooooo/chrome-use": {
+        f"chrome-use-{target}.tar.gz" for target in (
+            "darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64",
+            "linux-musl-arm64", "linux-musl-x64", "win32-x64")
+    } | {"chrome-use-darwin-arm64.dmg", "chrome-use-darwin-x64.dmg"},
+    "leeguooooo/iphone-use": {
+        "browser-use-bridge-macos-universal.tar.gz", "iphone-use-app.tar.gz",
+        "iphone-use-mcp-macos-universal.tar.gz", "iphone-use-runner.tar.gz", "iPhoneUse.app.zip",
+    },
+    "leeguooooo/chatgpt-use": {
+        f"chatgpt-use-{target}.tar.gz" for target in (
+            "aarch64-apple-darwin", "x86_64-apple-darwin",
+            "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu")
+    } | {"chatgpt-use-x86_64-pc-windows-msvc.zip"},
+}
+
+
+def ready(repo, tag, release):
+    if (not release or release.get("tag_name") != tag or not release.get("published_at")
+            or release.get("draft") or release.get("prerelease")):
+        return False
+    assets = {a["name"] for a in release.get("assets", [])
+              if a.get("state") == "uploaded" and a.get("size", 0) > 0}
+    return all(name in assets and name + ".sha256" in assets for name in REQUIRED[repo])

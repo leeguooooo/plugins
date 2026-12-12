@@ -252,7 +252,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/thermo-use.git",
-        "ref": "main"
+        "ref": "v0.4.2"
       },
       "homepage": "https://github.com/leeguooooo/thermo-use",
       "skills": [
