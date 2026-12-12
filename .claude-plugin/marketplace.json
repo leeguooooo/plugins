@@ -94,12 +94,12 @@
     {
       "name": "iphone-use",
       "description": "Agents operate a real iPhone over USB or Wi-Fi using an XCTest Runner. Native UI elements, batched actions, saved Flows, HTTP API and MCP.",
-      "version": "0.31.7",
+      "version": "0.32.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/iphone-use.git",
-        "ref": "v0.31.7"
+        "ref": "v0.32.0"
       },
       "homepage": "https://github.com/leeguooooo/iphone-use",
       "skills": [
@@ -418,12 +418,12 @@
     {
       "name": "chatgpt-use",
       "description": "Turn a ChatGPT web subscription into a coding-agent backend — no API key, no Codex billing. Ask/plan/review/delegate via the logged-in web conversation; built on chrome-use.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chatgpt-use.git",
-        "ref": "v0.1.0"
+        "ref": "v0.1.1"
       },
       "homepage": "https://github.com/leeguooooo/chatgpt-use",
       "skills": [
