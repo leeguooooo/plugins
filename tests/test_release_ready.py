@@ -9,6 +9,10 @@ class ReleaseGate(unittest.TestCase):
                       for name in names for suffix in ("", ".sha256")]
             release = dict(tag_name="v1", published_at="today", assets=assets)
             self.assertTrue(ready(repo, "v1", release))
+            if repo.endswith("/chatgpt-use"):
+                for asset in assets:
+                    asset["name"] = asset["name"].replace("windows-msvc", "windows-gnu")
+                self.assertTrue(ready(repo, "v1", release))
             for change in (dict(draft=True), dict(prerelease=True), dict(tag_name="v2"),
                            dict(published_at=None), dict(assets=assets[:-1])):
                 self.assertFalse(ready(repo, "v1", dict(release, **change)))

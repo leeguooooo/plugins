@@ -24,4 +24,10 @@ def ready(repo, tag, release):
         return False
     assets = {a["name"] for a in release.get("assets", [])
               if a.get("state") == "uploaded" and a.get("size", 0) > 0}
-    return all(name in assets and name + ".sha256" in assets for name in REQUIRED[repo])
+    def paired(name):
+        return name in assets and name + ".sha256" in assets
+
+    # Private Mac cross-builds use GNU, hosted Windows builds use MSVC.
+    return all(paired(name) or (name.endswith("-windows-msvc.zip") and
+                                paired(name.replace("-windows-msvc.zip", "-windows-gnu.zip")))
+               for name in REQUIRED[repo])
