@@ -94,12 +94,12 @@
     {
       "name": "iphone-use",
       "description": "Agents operate a real iPhone over USB or Wi-Fi using an XCTest Runner. Native UI elements, batched actions, saved Flows, HTTP API and MCP.",
-      "version": "0.31.6",
+      "version": "0.31.7",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/iphone-use.git",
-        "ref": "v0.31.6"
+        "ref": "v0.31.7"
       },
       "homepage": "https://github.com/leeguooooo/iphone-use",
       "skills": [
@@ -131,12 +131,12 @@
     {
       "name": "image-use",
       "description": "Use your ChatGPT subscription to generate images from the command line — no OPENAI_API_KEY, no gateway, no daemon. Zero-dep Python CLI + AI-agent skill.",
-      "version": "0.35.1",
+      "version": "0.35.2",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/image-use.git",
-        "ref": "v0.35.1"
+        "ref": "v0.35.2"
       },
       "homepage": "https://github.com/leeguooooo/image-use",
       "skills": [
