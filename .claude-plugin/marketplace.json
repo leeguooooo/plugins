@@ -418,12 +418,12 @@
     {
       "name": "chatgpt-use",
       "description": "Turn a ChatGPT web subscription into a coding-agent backend — no API key, no Codex billing. Ask/plan/review/delegate via the logged-in web conversation; built on chrome-use.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chatgpt-use.git",
-        "ref": "v0.1.1"
+        "ref": "v0.1.2"
       },
       "homepage": "https://github.com/leeguooooo/chatgpt-use",
       "skills": [
