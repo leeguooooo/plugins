@@ -21,6 +21,11 @@ jobs:
       - run: sh tests/readme-codex-list.test.sh
       - run: sh tests/marketplace.test.sh
       - run: python3 -m unittest discover -s tests -p 'test_release_ready.py'
+      - name: Check MCP catalog schema and version drift
+        run: |
+          python3 -m venv "$RUNNER_TEMP/catalog-check"
+          "$RUNNER_TEMP/catalog-check/bin/python" -m pip install --quiet jsonschema==4.25.1
+          "$RUNNER_TEMP/catalog-check/bin/python" scripts/catalog.py --check --validate
       - name: Verify pinned MCP servers on Apple Silicon
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: python3 tests/mcp_smoke.py

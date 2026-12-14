@@ -80,9 +80,18 @@ def check(repo, tag, asset, command, *args):
 if __name__ == "__main__":
     plugins = json.loads(Path(".claude-plugin/marketplace.json").read_text())["plugins"]
     refs = {p["name"]: p["source"]["ref"] for p in plugins if p["name"] in SERVERS}
+    catalog = {item["name"]: item for item in json.loads(Path("catalog.json").read_text())["plugins"]}
+    if catalog.keys() != SERVERS.keys():
+        raise SystemExit("MCP coverage drift")
     failed = []
     for repo, spec in SERVERS.items():
         try:
+            mcp = catalog[repo]["mcp"]
+            args = list(mcp["args"])
+            if repo == "android-use":
+                args = ["--url", "http://127.0.0.1:1"] + args
+            if [mcp["command"], *args] != list(spec[1:]):
+                raise ValueError("Unexpected MCP command")
             check(repo, refs[repo], *spec)
         except Exception as error:
             failed.append(repo)
