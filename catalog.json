@@ -4,7 +4,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "android-use",
-      "version": "0.4.2",
+      "version": "0.5.0",
       "license": "PolyForm-Shield-1.0.0",
       "platforms": [
         "darwin-arm64",
@@ -15,7 +15,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/android-use",
-        "tag": "v0.4.2",
+        "tag": "v0.5.0",
         "bin": "android-use",
         "checksumSuffix": ".sha256"
       },
@@ -156,7 +156,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "iphone-use",
-      "version": "0.32.1",
+      "version": "0.33.0",
       "license": "PolyForm-Shield-1.0.0",
       "platforms": [
         "darwin-arm64",
@@ -165,7 +165,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/iphone-use",
-        "tag": "v0.32.1",
+        "tag": "v0.33.0",
         "bin": "iphone-use-mcp",
         "checksumSuffix": ".sha256"
       },

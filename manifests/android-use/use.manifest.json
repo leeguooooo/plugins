@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "android-use",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "license": "PolyForm-Shield-1.0.0",
   "platforms": [
     "darwin-arm64",
@@ -12,7 +12,7 @@
   "install": {
     "type": "github-release",
     "repo": "leeguooooo/android-use",
-    "tag": "v0.4.2",
+    "tag": "v0.5.0",
     "bin": "android-use",
     "checksumSuffix": ".sha256"
   },

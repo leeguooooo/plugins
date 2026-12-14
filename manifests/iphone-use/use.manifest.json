@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "iphone-use",
-  "version": "0.32.1",
+  "version": "0.33.0",
   "license": "PolyForm-Shield-1.0.0",
   "platforms": [
     "darwin-arm64",
@@ -10,7 +10,7 @@
   "install": {
     "type": "github-release",
     "repo": "leeguooooo/iphone-use",
-    "tag": "v0.32.1",
+    "tag": "v0.33.0",
     "bin": "iphone-use-mcp",
     "checksumSuffix": ".sha256"
   },
