@@ -94,12 +94,12 @@
     {
       "name": "iphone-use",
       "description": "Agents operate a real iPhone over USB or Wi-Fi using an XCTest Runner. Native UI elements, batched actions, saved Flows, HTTP API and MCP.",
-      "version": "0.32.0",
+      "version": "0.32.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/iphone-use.git",
-        "ref": "v0.32.0"
+        "ref": "v0.32.1"
       },
       "homepage": "https://github.com/leeguooooo/iphone-use",
       "skills": [
@@ -114,12 +114,12 @@
     {
       "name": "android-use",
       "description": "Agent control of real Android devices: native Unicode input, screen reads, semantic waits and batch actions through CLI and MCP.",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/android-use.git",
-        "ref": "v0.4.1"
+        "ref": "v0.4.2"
       },
       "homepage": "https://github.com/leeguooooo/android-use",
       "strict": true,
