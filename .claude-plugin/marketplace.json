@@ -304,12 +304,12 @@
     {
       "name": "memory-use",
       "description": "Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/memory-use.git",
-        "ref": "v0.7.0"
+        "ref": "v0.8.0"
       },
       "homepage": "https://github.com/leeguooooo/memory-use",
       "skills": [
@@ -398,12 +398,12 @@
     {
       "name": "discord-use",
       "description": "Fast REST-only Discord CLI + MCP server in one ~6 MB Rust binary. Drop-in replacement for mcp-discord — no gateway, no Node.js, sub-second start.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/discord-use.git",
-        "ref": "v0.2.2"
+        "ref": "v0.2.3"
       },
       "homepage": "https://github.com/leeguooooo/discord-use",
       "skills": [
