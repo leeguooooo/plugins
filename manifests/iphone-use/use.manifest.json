@@ -1,0 +1,31 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "iphone-use",
+  "version": "0.32.1",
+  "license": "PolyForm-Shield-1.0.0",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64"
+  ],
+  "install": {
+    "type": "github-release",
+    "repo": "leeguooooo/iphone-use",
+    "tag": "v0.32.1",
+    "bin": "iphone-use-mcp",
+    "checksumSuffix": ".sha256"
+  },
+  "skills": [
+    "./skills/iphone-use"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "iphone-use-mcp",
+    "args": []
+  },
+  "setup": [],
+  "requires": [
+    "paired iPhone",
+    "iPhoneUse.app"
+  ],
+  "risk": "high"
+}

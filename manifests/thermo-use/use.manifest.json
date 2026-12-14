@@ -1,0 +1,23 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "thermo-use",
+  "version": "0.4.2",
+  "license": "MIT",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64"
+  ],
+  "install": {
+    "type": "github-tag",
+    "repo": "leeguooooo/thermo-use",
+    "tag": "v0.4.2"
+  },
+  "skills": [
+    "./skills/thermo-use"
+  ],
+  "setup": [],
+  "requires": [
+    "Thermo.app"
+  ],
+  "risk": "high"
+}

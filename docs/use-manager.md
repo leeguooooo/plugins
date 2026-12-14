@@ -179,6 +179,6 @@ upgrade convention remains in [upgrade.md](upgrade.md).
 
 ## Reproducible CLI installation
 
-On macOS and Linux, `use install name@X.Y.Z` fetches the exact GitHub Release for chrome-use, android-use, chatgpt-use, mail-use or discord-use. It requires the matching SHA-256 sidecar, verifies the binary version and installs only the standalone CLI into `USE_MANAGER_BIN` (default `~/.local/bin`). The platform must have a published archive. Existing installations with a different version are left untouched. Use the project installer for companion apps, extensions or skills.
+On macOS and Linux, `use install name@X.Y.Z` fetches the exact GitHub Release for chrome-use, android-use, chatgpt-use, mail-use, discord-use, message-use, paste-use, switch-use, ocs or sflow. It requires the matching SHA-256 sidecar, verifies the binary version and installs only the standalone CLI into `USE_MANAGER_BIN` (default `~/.local/bin`). The platform must have a published archive. Existing installations with a different version are left untouched. Use the project installer for companion apps, extensions or skills.
 
 This selects the initial version. To keep it, set `USE_NO_AUTOUPDATE=1` for the scheduler and `USE_NO_UPDATE_CHECK=1` for member CLIs. Explicit updates still run.

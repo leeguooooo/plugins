@@ -1,0 +1,42 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "android-use",
+  "version": "0.4.2",
+  "license": "PolyForm-Shield-1.0.0",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "win32-x64"
+  ],
+  "install": {
+    "type": "github-release",
+    "repo": "leeguooooo/android-use",
+    "tag": "v0.4.2",
+    "bin": "android-use",
+    "checksumSuffix": ".sha256"
+  },
+  "skills": [
+    "./skills/android-use"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "android-use",
+    "args": [
+      "mcp"
+    ]
+  },
+  "setup": [
+    {
+      "key": "ANDROID_USE_TOKEN",
+      "type": "secret",
+      "label": "External daemon token",
+      "required": false
+    }
+  ],
+  "requires": [
+    "adb",
+    "android-use serve"
+  ],
+  "risk": "high"
+}

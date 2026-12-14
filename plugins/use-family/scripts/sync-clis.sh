@@ -9,7 +9,8 @@
 PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 [ -n "${USE_NO_AUTOUPDATE:-}${USE_NO_AUTO_UPGRADE:-}${CI:-}" ] && exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
-ROOT=${USE_PLUGIN_ROOT:+$USE_PLUGIN_ROOT/scripts}
+plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
+ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
 
 names="android-use chrome-use cookie-use iphone-use mail-use wechat-use discord-use chatgpt-use memory-use ocs sflow message-use image-use paste-use motion-use switch-use"

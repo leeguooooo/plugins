@@ -1,0 +1,26 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "image-use",
+  "version": "0.35.2",
+  "license": "MIT",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "linux-arm64",
+    "win32-x64"
+  ],
+  "install": {
+    "type": "github-tag",
+    "repo": "leeguooooo/image-use",
+    "tag": "v0.35.2"
+  },
+  "skills": [
+    "./skills/image-use"
+  ],
+  "setup": [],
+  "requires": [
+    "image provider"
+  ],
+  "risk": "medium"
+}

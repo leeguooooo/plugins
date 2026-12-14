@@ -1,0 +1,39 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "discord-use",
+  "version": "0.2.3",
+  "license": "MIT OR Apache-2.0",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "linux-arm64"
+  ],
+  "install": {
+    "type": "github-release",
+    "repo": "leeguooooo/discord-use",
+    "tag": "v0.2.3",
+    "bin": "discord-use",
+    "checksumSuffix": ".sha256"
+  },
+  "skills": [
+    "./skills/discord-use"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "discord-use",
+    "args": [
+      "mcp"
+    ]
+  },
+  "setup": [
+    {
+      "key": "DISCORD_TOKEN",
+      "type": "secret",
+      "label": "Discord bot token",
+      "required": true
+    }
+  ],
+  "requires": [],
+  "risk": "high"
+}

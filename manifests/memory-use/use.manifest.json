@@ -1,0 +1,26 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "memory-use",
+  "version": "0.8.0",
+  "license": "MIT",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "linux-arm64",
+    "win32-x64"
+  ],
+  "install": {
+    "type": "github-tag",
+    "repo": "leeguooooo/memory-use",
+    "tag": "v0.8.0"
+  },
+  "skills": [
+    "./"
+  ],
+  "setup": [],
+  "requires": [
+    "Python 3"
+  ],
+  "risk": "high"
+}

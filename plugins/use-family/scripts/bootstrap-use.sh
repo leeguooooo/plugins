@@ -1,7 +1,8 @@
 #!/bin/sh
 # Keep the manager bundled with this trusted plugin available, without opting in to scheduling.
 set -eu
-ROOT=${USE_PLUGIN_ROOT:+$USE_PLUGIN_ROOT/scripts}
+plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
+ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
 command -v python3 >/dev/null 2>&1 || exit 0
 # Exit 75: another session is installing the same copy right now; nothing to do or report.

@@ -21,6 +21,18 @@ class ManagerTests(unittest.TestCase):
     def test_use_copies_stay_identical(self):
         root=Path(__file__).resolve().parents[1]/'plugins'
         self.assertEqual((root/'use-family/scripts/use.py').read_bytes(),(root/'use-manager/scripts/use.py').read_bytes())
+    def test_host_alias_and_explicit_override(self):
+        with patch.dict(os.environ,{'AGENT_HOST':'grok','USE_HOSTS':''}):
+            self.assertEqual(u.active_hosts(),['grok'])
+            os.environ['USE_HOSTS']='agents'
+            self.assertEqual(u.active_hosts(),['agents'])
+
+    def test_expanded_release_names(self):
+        with patch.object(u.platform,'system',return_value='Darwin'), patch.object(u.platform,'machine',return_value='arm64'):
+            for name in ['message-use','paste-use','ocs','sflow']:
+                self.assertEqual(u.member_asset(name),name+'-darwin-arm64.tar.gz')
+            self.assertEqual(u.member_asset('switch-use'),'switch-use-aarch64-apple-darwin.tar.gz')
+
     def test_hosts_filter_and_doctor_without_claude(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents,grok'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'installed_cli',lambda n:None):
             result=u.doctor(['mail-use','profile-use'])

@@ -29,7 +29,8 @@ fi
 # yet cannot run, so name the one command that fixes it. Still the user's call (installers write
 # to their machine), so the agent asks first; \`use install\` runs the same owner installer.
 # use.py owns the host registry; without python3 (or on a host with no plugins) this hint is skipped.
-ROOT=${USE_PLUGIN_ROOT:+$USE_PLUGIN_ROOT/scripts}
+plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
+ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-${0%/*}}
 wanted=""
 if command -v python3 >/dev/null 2>&1; then

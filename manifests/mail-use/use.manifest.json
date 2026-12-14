@@ -1,0 +1,35 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "mail-use",
+  "version": "4.0.2",
+  "license": "MIT",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "linux-arm64"
+  ],
+  "install": {
+    "type": "github-release",
+    "repo": "leeguooooo/mail-use",
+    "tag": "v4.0.2",
+    "bin": "mail-use",
+    "checksumSuffix": ".sha256"
+  },
+  "skills": [
+    "./skills/mail-use"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "mail-use",
+    "args": [
+      "mcp",
+      "serve"
+    ]
+  },
+  "setup": [],
+  "requires": [
+    "configured mailbox"
+  ],
+  "risk": "high"
+}

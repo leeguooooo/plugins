@@ -218,6 +218,286 @@
         "configured mailbox"
       ],
       "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "cookie-use",
+      "version": "0.11.5",
+      "license": "Apache-2.0",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/cookie-use",
+        "tag": "v0.11.5"
+      },
+      "skills": [
+        "./skills/cookie-use"
+      ],
+      "setup": [],
+      "requires": [
+        "local browser"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "message-use",
+      "version": "0.1.4",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/message-use",
+        "tag": "v0.1.4"
+      },
+      "skills": [
+        "./skills/message-use"
+      ],
+      "setup": [],
+      "requires": [
+        "macOS Messages"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "paste-use",
+      "version": "0.1.2",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "win32-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/paste-use",
+        "tag": "v0.1.2"
+      },
+      "skills": [
+        "./skills/paste-use"
+      ],
+      "setup": [],
+      "requires": [
+        "clipboard"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "switch-use",
+      "version": "0.2.4",
+      "license": "MIT OR Apache-2.0",
+      "platforms": [
+        "darwin-arm64",
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/switch-use",
+        "tag": "v0.2.4"
+      },
+      "skills": [
+        "./skills/switch-use"
+      ],
+      "setup": [],
+      "requires": [
+        "paired Switch"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "thermo-use",
+      "version": "0.4.2",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/thermo-use",
+        "tag": "v0.4.2"
+      },
+      "skills": [
+        "./skills/thermo-use"
+      ],
+      "setup": [],
+      "requires": [
+        "Thermo.app"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "profile-use",
+      "version": "0.4.4",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/profile-use",
+        "tag": "v0.4.4"
+      },
+      "skills": [
+        "./"
+      ],
+      "setup": [],
+      "requires": [],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "image-use",
+      "version": "0.35.2",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "linux-arm64",
+        "win32-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/image-use",
+        "tag": "v0.35.2"
+      },
+      "skills": [
+        "./skills/image-use"
+      ],
+      "setup": [],
+      "requires": [
+        "image provider"
+      ],
+      "risk": "medium"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "motion-use",
+      "version": "0.32.0",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/motion-use",
+        "tag": "v0.32.0"
+      },
+      "skills": [
+        "./"
+      ],
+      "setup": [],
+      "requires": [
+        "Node.js"
+      ],
+      "risk": "medium"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "memory-use",
+      "version": "0.8.0",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "linux-arm64",
+        "win32-x64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/memory-use",
+        "tag": "v0.8.0"
+      },
+      "skills": [
+        "./"
+      ],
+      "setup": [],
+      "requires": [
+        "Python 3"
+      ],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "ocs",
+      "version": "0.9.28",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/open-cross-session",
+        "tag": "v0.9.28"
+      },
+      "skills": [
+        "./skills/ocs"
+      ],
+      "setup": [],
+      "requires": [],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "sflow",
+      "version": "0.8.0",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/session-flow",
+        "tag": "v0.8.0"
+      },
+      "skills": [
+        "./skills/sflow"
+      ],
+      "setup": [],
+      "requires": [],
+      "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "bitwarden-use",
+      "version": "0.12.5",
+      "license": "MIT",
+      "platforms": [
+        "darwin-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/bitwarden-use",
+        "tag": "v0.12.5"
+      },
+      "skills": [
+        "./"
+      ],
+      "setup": [],
+      "requires": [
+        "Bitwarden CLI"
+      ],
+      "risk": "high"
     }
   ]
 }

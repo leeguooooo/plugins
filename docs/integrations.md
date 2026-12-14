@@ -30,11 +30,11 @@ use doctor      # JSON: missing CLIs, outdated CLIs, skills per host
 
 ## MCP servers
 
-[The host catalog](../catalog.json) lists the six stdio servers tested here. Each entry follows
+[The host catalog](../catalog.json) lists 18 family members, including the six stdio servers tested here. Each entry follows
 [manifest.v1.json](../manifest.v1.json). Read the release tag, supported platforms and required
 setup before installing. Store credentials in the host. No credential values belong in the catalog.
 The smoke tests exercise the handshake and tool discovery on Apple Silicon without invoking tools.
-The catalog does not yet cover skill-only members.
+A `github-tag` entry points to pinned skill source and makes no promise about a standalone CLI or MCP endpoint. Individual manifests are in [manifests](../manifests). Set `AGENT_HOST` to one supported host or `USE_HOSTS` to a comma-separated list. Bootstrap links missing skills for Grok and Cursor. Codex and Claude keep their own plugin installers.
 
 ```json
 {"mcpServers": {"discord-use": {"command": "discord-use", "args": ["mcp"], "env": {"DISCORD_TOKEN": "<token>"}}}}

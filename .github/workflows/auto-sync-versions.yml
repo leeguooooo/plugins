@@ -213,7 +213,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           python3 scripts/catalog.py
-          git add .claude-plugin/marketplace.json README.md catalog.json
+          git add .claude-plugin/marketplace.json README.md catalog.json manifests
           git commit -m "chore: marketplace maintenance ($SYNC_SUMMARY)"
           # another run (or a human) may have pushed meanwhile: rebase and retry
           for i in 1 2 3; do

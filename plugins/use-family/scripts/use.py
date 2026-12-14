@@ -429,7 +429,8 @@ def cli_version(exe):
 
 
 def active_hosts():
-    wanted=os.environ.get('USE_HOSTS','auto')
+    host=os.environ.get('AGENT_HOST','').strip().lower()
+    wanted=os.environ.get('USE_HOSTS') or (host if host in HOSTS else 'auto')
     names=list(HOSTS) if wanted=='auto' else [n.strip() for n in wanted.split(',') if n.strip()]
     unknown=[n for n in names if n not in HOSTS]
     if unknown: raise RuntimeError('Unknown host in USE_HOSTS: '+', '.join(unknown))
@@ -454,7 +455,7 @@ def doctor(names=None):
 def bootstrap():
     source=HOME/HOSTS['agents']['skills']; linked=[]
     for host in active_hosts():
-        if host in ('agents','claude','codex'): continue  # agents is the source; the other two install family plugins
+        if host in ('agents','claude','codex'): continue  # native plugin hosts own their installations
         target=HOME/HOSTS[host]['skills']
         for name in NAMES+['use-family']:
             dest=target/name
@@ -603,7 +604,7 @@ def lock(kind='upgrade'):
 
 
 # Only standalone binaries. App bundles and device companions need their own installers.
-PINNABLE = {'chrome-use','android-use','mail-use','chatgpt-use','discord-use'}
+PINNABLE = {'message-use','paste-use','switch-use','ocs','sflow','chrome-use','android-use','mail-use','chatgpt-use','discord-use'}
 
 
 def member_asset(name):
@@ -611,7 +612,11 @@ def member_asset(name):
     arch={'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}.get(platform.machine().lower())
     if not arch or system not in ('darwin','linux'):
         raise ValueError('Unsupported platform for pinned CLI')
-    if name in ('chatgpt-use','discord-use'):
+    if name in ('message-use','paste-use') and system!='darwin':
+        raise ValueError('This release pin requires macOS')
+    if name=='ocs' and (system,arch)!=('darwin','arm64'):
+        raise ValueError('This release pin requires Apple Silicon')
+    if name in ('chatgpt-use','discord-use','switch-use'):
         target=('aarch64' if arch=='arm64' else 'x86_64')+('-apple-darwin' if system=='darwin' else '-unknown-linux-gnu')
     elif name=='android-use':
         if system=='linux' and arch=='arm64': raise ValueError('No Linux ARM64 Android CLI')
@@ -629,7 +634,7 @@ def pinned_member(name,wanted):
         if current!=wanted: raise ValueError(f'Existing CLI ({current}) left untouched; requested {wanted}')
         return dict(name=name,status='current',version=current,path=path)
     asset=member_asset(name)
-    url=f'https://github.com/leeguooooo/{name}/releases/download/v{wanted}/{asset}'
+    url=f'https://github.com/leeguooooo/{REPOS.get(name,name)}/releases/download/v{wanted}/{asset}'
     checksum=fetch(url+'.sha256').decode('ascii').split()
     if len(checksum)!=2 or checksum[1].lstrip('*') not in (asset,'./'+asset,'out/'+asset) or not re.fullmatch('[a-fA-F0-9]{64}',checksum[0]):
         raise ValueError('Invalid release checksum')
@@ -850,7 +855,7 @@ def thermo_upgrade(report,check):
 
 def plugin_target(key):
     name,market=key.split('@',1)
-    data=read(HOME/'.claude/plugins/marketplaces'/market/'.claude-plugin/marketplace.json')
+    data=read(HOME/HOSTS['claude']['home']/'plugins/marketplaces'/market/'.claude-plugin/marketplace.json')
     return next((p.get('version') for p in data.get('plugins',[]) if p.get('name')==name),None)
 
 
@@ -929,11 +934,11 @@ def canonical_sources(names):
     try:
         for e in codex_entries():
             if e['name'] in allowed:
-                roots.append((e['name'],str(e.get('version','0.0.0')),HOME/'.codex/plugins/cache'/e['marketplaceName']/e['name']/str(e['version'])))
+                roots.append((e['name'],str(e.get('version','0.0.0')),HOME/HOSTS['codex']['home']/'plugins/cache'/e['marketplaceName']/e['name']/str(e['version'])))
     except (OSError,ValueError,RuntimeError): pass
     for name,v,root in roots:
         trusted=False
-        for cache in (HOME/'.claude/plugins/cache',HOME/'.codex/plugins/cache'):
+        for cache in (HOME/HOSTS['claude']['home']/'plugins/cache',HOME/HOSTS['codex']['home']/'plugins/cache'):
             try: root.resolve().relative_to(cache.resolve()); trusted=True
             except ValueError: pass
         if not trusted: continue

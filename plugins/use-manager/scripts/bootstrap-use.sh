@@ -1,7 +1,8 @@
 #!/bin/sh
 # Install the `use` manager bundled with this plugin: offline, idempotent, never a downgrade,
 # never scheduling. Session startup must not fail because of it.
-ROOT=${USE_PLUGIN_ROOT:+$USE_PLUGIN_ROOT/scripts}
+plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
+ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
 [ -n "${USE_NO_MANAGER:-}" ] && exit 0
 command -v python3 >/dev/null 2>&1 || exit 0

@@ -1,0 +1,23 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "cookie-use",
+  "version": "0.11.5",
+  "license": "Apache-2.0",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64"
+  ],
+  "install": {
+    "type": "github-tag",
+    "repo": "leeguooooo/cookie-use",
+    "tag": "v0.11.5"
+  },
+  "skills": [
+    "./skills/cookie-use"
+  ],
+  "setup": [],
+  "requires": [
+    "local browser"
+  ],
+  "risk": "high"
+}
