@@ -36,12 +36,12 @@ use doctor      # JSON: missing CLIs, outdated CLIs, skills per host
 
 | Plugin | Command | Setup | Platforms | Risk |
 |---|---|---|---|---|
-| chrome-use | see its README | Chrome extension | macOS, Windows, Linux | high: drives a logged-in browser |
-| mail-use | see its README | mailbox account | all | high: reads and sends mail |
+| chrome-use | `chrome-use mcp` | Chrome extension | macOS, Windows, Linux | high: drives a logged-in browser |
+| mail-use | `mail-use mcp serve` | mailbox account | all | high: reads and sends mail |
 | discord-use | `discord-use mcp` | `DISCORD_TOKEN` | all | high: posts and deletes |
-| iphone-use | see its README | paired device | macOS + iPhone | high: drives a real phone |
-| android-use | see its README | adb; `ANDROID_SDK_ROOT`, `DEVICE_SERIAL` | all | high: drives a real phone |
-| chatgpt-use | `chatgpt-use agent mcp` | ChatGPT login | all | medium: uses your account |
+| iphone-use | `iphone-use-mcp` | paired device | macOS + iPhone | high: drives a real phone |
+| android-use | `android-use mcp` | Start `android-use serve` first or configure `--url` and `ANDROID_USE_TOKEN` | all | high: drives a real phone |
+| chatgpt-use | `chatgpt-use agent-mcp` | ChatGPT login | all | medium: uses your account |
 
 Other members are CLI-only today, so hosts without a shell cannot use them yet ([#59](https://github.com/leeguooooo/plugins/issues/59)).
 Hosts with no hooks get no automatic memory-use recall ([#58](https://github.com/leeguooooo/plugins/issues/58)).

@@ -1,6 +1,8 @@
 # leeguooooo/plugins
 
-Developer plugins for Claude Code.
+Install and manage developer tools for Claude Code, Codex and other [agent hosts](docs/integrations.md).
+
+为 Claude Code、Codex 等宿主安装和管理开发工具。参见[接入说明](docs/integrations.md)和[许可与商用](#license-and-commercial-use)。
 
 ## Add this marketplace
 

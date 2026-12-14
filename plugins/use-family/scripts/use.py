@@ -442,6 +442,8 @@ def skill_paths(name):
 
 def doctor(names=None):
     names=names or NAMES
+    unknown=set(names)-set(NAMES)
+    if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
     hosts=active_hosts()
     missing=[n for n in names if n not in NO_CLI and not installed_cli(n)]
     outdated=[i['name'] for i in read(STATE/'last-report.json').get('items',[]) if i.get('status')=='available' and i.get('name') in names]
@@ -600,15 +602,79 @@ def lock(kind='upgrade'):
     finally: f.close()  # OS releases the lock even after a crash; never kill by PID or unlink a live lock.
 
 
+# Only standalone binaries. App bundles and device companions need their own installers.
+PINNABLE = {'chrome-use','android-use','mail-use','chatgpt-use','discord-use'}
+
+
+def member_asset(name):
+    system=platform.system().lower()
+    arch={'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}.get(platform.machine().lower())
+    if not arch or system not in ('darwin','linux'):
+        raise ValueError('Unsupported platform for pinned CLI')
+    if name in ('chatgpt-use','discord-use'):
+        target=('aarch64' if arch=='arm64' else 'x86_64')+('-apple-darwin' if system=='darwin' else '-unknown-linux-gnu')
+    elif name=='android-use':
+        if system=='linux' and arch=='arm64': raise ValueError('No Linux ARM64 Android CLI')
+        target=system+'-'+('x86_64' if arch=='x64' else arch)
+    elif name=='mail-use' and system=='linux': target='linux-'+arch+'-gnu'
+    elif name=='chrome-use' and system=='linux' and platform.libc_ver()[0]=='musl': target='linux-musl-'+arch
+    else: target=system+'-'+arch
+    return name+'-'+target+'.tar.gz'
+
+
+def pinned_member(name,wanted):
+    path=installed_cli(name)
+    if path:
+        current=cli_version(path)
+        if current!=wanted: raise ValueError(f'Existing CLI ({current}) left untouched; requested {wanted}')
+        return dict(name=name,status='current',version=current,path=path)
+    asset=member_asset(name)
+    url=f'https://github.com/leeguooooo/{name}/releases/download/v{wanted}/{asset}'
+    checksum=fetch(url+'.sha256').decode('ascii').split()
+    if len(checksum)!=2 or checksum[1].lstrip('*') not in (asset,'./'+asset,'out/'+asset) or not re.fullmatch('[a-fA-F0-9]{64}',checksum[0]):
+        raise ValueError('Invalid release checksum')
+    archive=fetch(url)
+    if hashlib.sha256(archive).hexdigest()!=checksum[0].lower():
+        raise ValueError('Release checksum mismatch')
+    with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as tar:
+        entries=[m for m in tar if m.name in (name,'./'+name)]
+        if len(entries)!=1 or not entries[0].isfile() or not 0<entries[0].size<=300_000_000:
+            raise ValueError('Expected one standalone binary in release')
+        BIN.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=BIN) as temp:
+            candidate=Path(temp)/name
+            with candidate.open('xb') as out:
+                shutil.copyfileobj(tar.extractfile(entries[0]),out)
+            candidate.chmod(0o755)
+            if cli_version(candidate)!=wanted: raise ValueError('Binary version mismatch')
+            dest=BIN/name
+            os.link(candidate,dest)  # atomic, never replace a concurrent installation
+    return dict(name=name,status='installed',path=str(dest),version=wanted,sha256=checksum[0],asset=url)
+
+
 def install_members(names):
     # Explicit opt-in: the user asked for these tools, so run each owner's own installer (the
     # same one-liner doctor.sh prints) and read back the CLI. Already installed CLIs are left alone.
+    requested={}
+    for spec in names:
+        name,sep,wanted=spec.partition('@')
+        if sep and (name not in PINNABLE or not re.fullmatch(r'v?[0-9]+[.][0-9]+[.][0-9]+',wanted)):
+            raise RuntimeError('Invalid or unsupported version pin: '+spec)
+        wanted=wanted.lstrip('v')
+        if name in requested and requested[name]!=wanted: raise RuntimeError('Conflicting versions for '+name)
+        requested[name]=wanted
+    names=list(requested)
     unknown=[n for n in names if n not in NAMES]
     if unknown: raise RuntimeError('Unknown family member: '+', '.join(unknown))
     if [n for n in names if n in NO_CLI]: raise RuntimeError('Has no CLI to install: '+', '.join(n for n in names if n in NO_CLI))
     if os.name=='nt': raise RuntimeError("Installing family CLIs needs a POSIX shell; on Windows run the member's install.ps1")
     items=[]
     for name in dict.fromkeys(names):
+        if requested[name]:
+            try: items.append(pinned_member(name,requested[name]))
+            except (OSError,ValueError,tarfile.TarError) as e:
+                items.append(dict(name=name,status='failed',reason=str(e)))
+            continue
         if installed_cli(name): items.append(dict(name=name,status='current',path=installed_cli(name))); continue
         url=f'https://raw.githubusercontent.com/leeguooooo/{REPOS.get(name,name)}/main/install.sh'
         try:
@@ -1328,7 +1394,7 @@ def main(argv=None):
     rp.add_argument('--json',action='store_true',help=tr('help_json'));rp.add_argument('--verbose',action='store_true',help=tr('help_verbose'))
     rp.add_argument('--manager',action='store_true',help=tr('help_manager_report'))
     st=commands.add_parser('status',help=tr('help_status'));st.add_argument('--json',action='store_true',help=tr('help_json'))
-    dr=commands.add_parser('doctor',help='Report missing CLIs and linked skills per agent host');dr.add_argument('--json',action='store_true',help=tr('help_json'))
+    dr=commands.add_parser('doctor',help='Report missing CLIs and linked skills per agent host');dr.add_argument('names',nargs='*');dr.add_argument('--json',action='store_true',help=tr('help_json'))
     bs=commands.add_parser('bootstrap',help='Link installed skills into every detected agent host');bs.add_argument('--json',action='store_true',help=tr('help_json'))
     pl=commands.add_parser('plugins',help='List installed family plugin versions');pl.add_argument('--json',action='store_true',help=tr('help_json'))
     au=commands.add_parser('auto',help=tr('help_auto'))
@@ -1360,7 +1426,7 @@ def main(argv=None):
             else:
                 if args.names:raise RuntimeError('Family names belong to use update; use upgrade only upgrades use itself')
                 result,code=manager_upgrade(args)
-        elif args.command=='doctor': result=doctor(); code=0 if result['ok'] else 2
+        elif args.command=='doctor': result=doctor(args.names or NAMES); code=0 if result['ok'] else 2
         elif args.command=='bootstrap': result=bootstrap(); code=0
         elif args.command=='plugins':
             result=plugin_versions()

@@ -20,6 +20,10 @@ jobs:
       - run: sh tests/install-clis.test.sh
       - run: sh tests/readme-codex-list.test.sh
       - run: sh tests/marketplace.test.sh
+      - run: python3 -m unittest discover -s tests -p 'test_release_ready.py'
+      - name: Verify pinned MCP servers on Apple Silicon
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: python3 tests/mcp_smoke.py
       - run: sh tests/skill-frontmatter.test.sh
       - name: use.py copies stay identical
         run: cmp plugins/use-manager/scripts/use.py plugins/use-family/scripts/use.py

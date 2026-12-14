@@ -239,6 +239,39 @@ class ManagerTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'Unknown'):u.install_members(['nope'])
         with self.assertRaisesRegex(RuntimeError,'no CLI'):u.install_members(['profile-use'])
 
+    @unittest.skipIf(os.name=='nt','POSIX CLI only')
+    def test_pinned_install(self):
+        import hashlib, tarfile
+        stream=io.BytesIO()
+        binary=b'#!/bin/sh\necho 1.2.3\n'
+        with tarfile.open(mode='w:gz',fileobj=stream) as tar:
+            item=tarfile.TarInfo('chatgpt-use')
+            item.size=len(binary)
+            tar.addfile(item,io.BytesIO(binary))
+        archive=stream.getvalue()
+        expected=hashlib.sha256(archive).hexdigest()
+        def fetch(url):
+            self.assertIn('/releases/download/v1.2.3/',url)
+            return (expected+'  out/fixture.tar.gz').encode() if url.endswith('.sha256') else archive
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u,'BIN',Path(tmp)), patch.object(u,'installed_cli',return_value=None), patch.object(u,'member_asset',return_value='fixture.tar.gz'), patch.object(u,'fetch',side_effect=fetch):
+            spec=['chatgpt-use@1.2.3']
+            dest=Path(tmp)/'chatgpt-use'
+            good=expected
+            expected='0'*64
+            self.assertFalse(u.install_members(spec)['ok'])
+            self.assertFalse(dest.exists())
+            expected=good
+            self.assertTrue(u.install_members(spec)['ok'])
+            self.assertEqual(dest.read_bytes(),binary)
+            self.assertFalse(u.install_members(spec)['ok'])
+
+    def test_invalid_and_conflicting_pins_never_download(self):
+        with patch.object(u,'fetch') as fetch:
+            for specs in [['chrome-use@../x'],['mail-use@1.0.0','mail-use@1.1.0'],['profile-use@1.0.0']]:
+                with self.assertRaises(RuntimeError): u.install_members(specs)
+            fetch.assert_not_called()
+        with self.assertRaises(RuntimeError): u.doctor(['../other'])
+
     def test_dirty_skill_does_not_pull_and_does_not_force(self):
         self.args.names=[]
         def run(args,cwd=None,timeout=240):return (0,' M SKILL.md') if 'status' in args else (0,'')

@@ -9,6 +9,8 @@ use upgrade --check      # check only the manager release
 use update               # update installed family tools
 use update --check
 use install image-use     # install a missing member CLI (ask the user first)
+use install chatgpt-use@0.1.1 --json
+use doctor chatgpt-use --json
 use report                # last result; does not run another upgrade
 use report --verbose      # all channels, failures and preserved paths
 use status --json
@@ -174,3 +176,9 @@ owner tools' diagnostics and stays private instead of being copied into status J
 
 The older `upgrade-use-family.sh` command delegates to this manager. The existing CLI/plugin
 upgrade convention remains in [upgrade.md](upgrade.md).
+
+## Reproducible CLI installation
+
+On macOS and Linux, `use install name@X.Y.Z` fetches the exact GitHub Release for chrome-use, android-use, chatgpt-use, mail-use or discord-use. It requires the matching SHA-256 sidecar, verifies the binary version and installs only the standalone CLI into `USE_MANAGER_BIN` (default `~/.local/bin`). The platform must have a published archive. Existing installations with a different version are left untouched. Use the project installer for companion apps, extensions or skills.
+
+This selects the initial version. To keep it, set `USE_NO_AUTOUPDATE=1` for the scheduler and `USE_NO_UPDATE_CHECK=1` for member CLIs. Explicit updates still run.
