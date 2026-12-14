@@ -1,6 +1,19 @@
 """Required assets for binary plugins whose tags start asynchronous builds."""
 
 REQUIRED = {
+    "leeguooooo/android-use": {
+        f"android-use-{target}.tar.gz" for target in (
+            "darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64")
+    } | {"android-use-phone-arm64.apk"},
+    "leeguooooo/mail-use": {
+        f"mail-use-{target}.tar.gz" for target in (
+            "darwin-arm64", "darwin-x64", "linux-arm64-gnu", "linux-x64-gnu")
+    },
+    "leeguooooo/discord-use": {
+        f"discord-use-{target}.tar.gz" for target in (
+            "aarch64-apple-darwin", "x86_64-apple-darwin",
+            "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu")
+    },
     "leeguooooo/chrome-use": {
         f"chrome-use-{target}.tar.gz" for target in (
             "darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64",
