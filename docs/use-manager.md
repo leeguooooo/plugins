@@ -138,19 +138,26 @@ attention items; the worker never accepts a newly displayed marketplace command 
 
 - **CLIs:** the owner's `upgrade --check`, then `upgrade`, then a version readback. A zero exit
   code that leaves a known required version uninstalled is a failure. Unknown target versions
-  remain unverified; newer development versions are retained.
+  remain unverified; newer development versions are retained. The report lists the active
+  path and distinct shadowed executables under `duplicates`. Duplicate detection never
+  runs or removes the shadowed programs.
 - **Skills:** only clean Git checkouts are pulled with `--ff-only`. Dirty or modified copies
   are preserved and reported for attention. An unmodified copy that matches a known installed
   plugin snapshot can be refreshed with a retained backup; its baseline is then tracked by the
   manager. Copies without a verifiable owner baseline remain manual. Installer-owned skills
-  stay with their CLI.
+  stay with their CLI. Check mode compares copies against installed sources without
+  rewriting files, backups or baseline records.
 - **Claude:** only installed family plugin IDs and scopes are updated. Marketplace refreshes
   are limited to the markets those plugins use. Plugin failures propagate; missing bundle
   dependencies are not installed behind the user's back.
 - **Codex:** uses its native `plugin list --json` and targeted `plugin marketplace upgrade`.
   Installed versions, installed set and enabled state are read back. If a marketplace refresh
   would include a plugin outside the requested family/subset, it is preserved and reported
-  for attention. Local/admin-owned markets remain owned by their host. See the
+  for attention. When all selected plugins already match the local family catalog,
+  a subset request can report that local match without refreshing the market.
+  Cache names narrow native inventory queries to relevant markets. The native list
+  determines what is installed. Without cache hints the global query remains available.
+  Local/admin-owned markets remain owned by their host. See the
   [official marketplace refresh documentation](https://developers.openai.com/plugins/build/plugins).
 - **Thermo:** uses the public thermo-use installer, which installs the signed App if missing
   and links its CLI. An existing App updates through Thermo's own update mechanism. The
@@ -165,7 +172,9 @@ throttled even after failure. Use a manual `use update` after resolving an atten
 
 `--check` checks CLI update availability and inventories the other installed channels; it
 never runs their upgrade operations. It does not claim to have fetched fresh plugin/skill
-catalogues. `--json` provides per-channel results. Exit 0 means all attempted items were
+catalogues. `--json` provides per-channel results and status `counts`.
+`partial` indicates unresolved items alongside completed, current, available or updated items.
+Exit 0 means all attempted items were
 verified/current/completed; exit 2 means failed, manual, pending or unverified items remain.
 New plugin code takes effect in a new host session; the manager does not restart your chat.
 

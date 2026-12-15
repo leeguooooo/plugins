@@ -189,6 +189,8 @@ class ManagerTests(unittest.TestCase):
         with patch.object(u,'installed_cli',side_effect=lambda n:n),patch.object(u,'run',side_effect=run),patch.object(u,'git_roots',return_value=[]):
             result,code=u.upgrade(self.args)
         self.assertEqual(code,2)
+        self.assertTrue(result['partial'])
+        self.assertEqual(result['counts'],{'failed':1,'updated':1})
         self.assertEqual([x['status'] for x in result['items']],['failed','updated'])
         self.assertIn(['mail-use','upgrade'],calls)
         self.assertTrue((u.STATE/'last-report.json').exists())
@@ -343,6 +345,60 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(report['items'][0]['after'],'1.2.3')
         self.assertEqual(report['items'][0]['status'],'unverified') # absent alias is not a complete install
 
+
+    def test_scoped_inventory_uses_native_listing_once_and_keeps_outsiders(self):
+        market='leeguooooo-plugins'
+        (self.root/'.codex/plugins/cache'/market/'chrome-use').mkdir(parents=True)
+        rows=[dict(name=name,marketplaceName=market,pluginId=name+'@'+market,enabled=True,version='1.2.3') for name in ('chrome-use','outside')]
+        self.args.check=True
+        with patch.dict(os.environ,{'CODEX_HOME':str(self.root/'.codex')}),patch.object(u,'codex_entries',side_effect=REAL_CODEX_ENTRIES),patch.object(u,'installed_cli',return_value=None),patch.object(u,'git_roots',return_value=[]),patch.object(u.shutil,'which',return_value='codex'),patch.object(u,'run',return_value=(0,json.dumps({'installed':rows}))) as run:
+            result,code=u.upgrade(self.args)
+            self.assertEqual(code,0)
+            run.assert_called_once_with(['codex','plugin','list','--json','--marketplace',market],timeout=30)
+            self.assertEqual([i['name'] for i in result['items']],['chrome-use@'+market])
+            self.assertEqual(len(u.codex_entries()),2)
+
+    def test_matching_market_subset_does_not_upgrade_unselected_plugins(self):
+        market='leeguooooo-plugins'
+        rows=[dict(name=name,marketplaceName=market,pluginId=name+'@'+market,enabled=True,version='1.2.3') for name in ('chrome-use','outside')]
+        with patch.object(u,'codex_targets',return_value={'chrome-use@'+market:'1.2.3'}),patch.object(u,'run') as run:
+            report={'items':[],'json':True}
+            u.codex_upgrade(report,['chrome-use'],False,rows)
+            self.assertEqual(report['items'][0]['status'],'current')
+            self.assertEqual(report['items'][0]['source'],'local-marketplace')
+            run.assert_not_called()
+
+    @unittest.skipIf(os.name=='nt','POSIX executable paths')
+    def test_duplicate_path_skips_alias_and_never_runs_second_binary(self):
+        a,b,c=[self.root/d/'chrome-use' for d in ('a','b','c')]
+        for f in (a,b,c): f.parent.mkdir()
+        for f in (a,c): f.write_text('not executed');f.chmod(0o755)
+        b.symlink_to(a)
+        with patch.dict(os.environ,{'PATH':os.pathsep.join(str(f.parent) for f in (a,b,c))}),patch.object(u,'run') as run:
+            self.assertEqual(u.shadowed_clis('chrome-use',str(a)),[str(c)])
+            run.assert_not_called()
+
+    def test_check_compares_copies_without_changing_files_or_baselines(self):
+        target=self.root/'copy';source=self.root/'source'
+        for d in (target,source):
+            d.mkdir();(d/'SKILL.md').write_text('match')
+        item=dict(name='ocs',channel='skill',status='manual',path=str(target))
+        baseline={'ocs':[dict(path=str(source),hash=u.folder_hash(source),version='1.2.3')]}
+        for text,expected in [('match','current'),('edited','manual')]:
+            (target/'SKILL.md').write_text(text)
+            report={'items':[]}
+            u.refresh_copies(report,[dict(item)],baseline,['ocs'],True)
+            self.assertEqual(report['items'][0]['status'],expected)
+            self.assertEqual((target/'SKILL.md').read_text(),text)
+            self.assertFalse((u.STATE/'copied-skills.json').exists())
+
+    def test_thermo_matching_pair_never_reinstalls(self):
+        feed=b'<rss><shortVersionString>1.2.3</shortVersionString></rss>'
+        report={'items':[]}
+        with patch.object(u.platform,'system',return_value='Darwin'),patch.object(u,'fetch',return_value=feed) as fetch,patch.object(u,'thermo_version',return_value='1.2.3'),patch.object(u,'installed_cli',return_value='thermo-use'),patch.object(u,'cli_version',return_value='1.2.3'):
+            u.thermo_upgrade(report,False)
+            self.assertEqual(report['items'][0]['status'],'current')
+            self.assertEqual(fetch.call_count,1)
 
     def test_inventory_errors_are_distinct_and_never_refresh_plugins(self):
         secret='inventory-test-secret'

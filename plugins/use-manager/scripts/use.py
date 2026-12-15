@@ -419,6 +419,21 @@ def run(argv,cwd=None,timeout=240):
         if process and process.stdout: process.stdout.close()
 
 
+def shadowed_clis(name,active):
+    # Never execute a shadowed program, including unknown copies on PATH.
+    if not Path(active).is_absolute(): return []
+    found=[];seen={os.path.normcase(os.path.realpath(active))}
+    for alias in ALIASES.get(name,[name]):
+        for directory in os.get_exec_path():
+            if not os.path.isabs(directory): continue
+            other=shutil.which(os.path.join(directory,alias))
+            if not other: continue
+            real=os.path.normcase(os.path.realpath(other))
+            if real in seen: continue
+            seen.add(real);found.append(other)
+    return found
+
+
 def installed_cli(name):
     return next((p for n in ALIASES.get(name,[name]) if (p:=shutil.which(n))),None)
 
@@ -514,10 +529,28 @@ def probe_diagnostic(argv,code,text,kind):
     return dict(command=command,exitCode=code,kind=kind,output=excerpt[:500]+('…' if len(excerpt)>500 else ''))
 
 
+def codex_cache():
+    return Path(os.environ.get('CODEX_HOME') or HOME/HOSTS['codex']['home'])/'plugins/cache'
+
+
 def codex_entries():
     exe=shutil.which('codex')
     if not exe: return []
+    # Select marketplaces from local cache names only. Cache contents never
+    # prove installation; list the entire market to retain the scope guard.
+    cache=codex_cache()
+    markets=[]
+    if cache.is_dir():
+        for directory in sorted(cache.iterdir()):
+            if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*',directory.name): continue
+            if any((directory/n).is_dir() for n in NAMES+MANAGER_PLUGINS):
+                markets.append(directory.name)
+    return [row for market in markets or [None] for row in codex_inventory(exe,market)]
+
+
+def codex_inventory(exe,market):
     argv=[exe,'plugin','list','--json']
+    if market: argv+=['--marketplace',market]
     code,text=run(argv,timeout=30)
     if code:
         reason='Codex plugin inventory timed out after 30s; retry the inventory command' if code==124 else 'Codex plugin inventory command failed'
@@ -531,6 +564,8 @@ def codex_entries():
                or not isinstance(p.get('enabled'),bool) or (p.get('marketplaceSource') is not None and not isinstance(p['marketplaceSource'],dict))
                for p in data['installed'])):
         raise CodexInventoryError('Unsupported Codex plugin inventory schema',probe_diagnostic(argv,code,text,'unsupported-schema'))
+    if market and any(p['marketplaceName']!=market for p in data['installed']):
+        raise CodexInventoryError('Unexpected Codex marketplace',probe_diagnostic(argv,code,'','wrong-market'))
     return [{k:p.get(k) for k in (*fields,'enabled','marketplaceSource')} for p in data['installed']]
 
 
@@ -547,8 +582,10 @@ def codex_targets(market):
     return {}
 
 
-def codex_upgrade(report,names,check):
-    try: entries=codex_entries()
+def codex_upgrade(report,names,check,inventory=None):
+    try:
+        if isinstance(inventory,Exception): raise inventory
+        entries=codex_entries() if inventory is None else inventory
     except CodexInventoryError as e:
         report['items'].append(dict(name='codex',channel='codex-plugin',status='manual',reason=str(e),diagnostic=e.diagnostic)); return
     except (OSError,ValueError,RuntimeError):
@@ -562,6 +599,14 @@ def codex_upgrade(report,names,check):
         if check:
             report['items'].extend(dict(name=p['pluginId'],channel='codex-plugin',status='installed',before=p['version'],enabled=p['enabled']) for p in chosen); continue
         if any(p['name'] not in allowed for p in group):
+            # A subset cannot authorize upgrading every plugin in this marketplace.
+            # Only report parity with the local catalog when every version is known.
+            if market=='leeguooooo-plugins':
+                targets=codex_targets(market)
+                if all(targets.get(p['pluginId'])==p['version'] for p in chosen):
+                    report['items'].extend(dict(name=p['pluginId'],channel='codex-plugin',status='current',
+                        before=p['version'],target=p['version'],source='local-marketplace',enabled=p['enabled']) for p in chosen)
+                    continue
             report['items'].append(dict(name=market,channel='codex-plugin',status='manual',reason='native marketplace refresh would include plugins outside the requested family scope')); continue
         if any((p.get('marketplaceSource') or {}).get('sourceType')!='git' for p in chosen):
             report['items'].append(dict(name=market,channel='codex-plugin',status='manual',reason='local/managed marketplace is owned by its host; no Git upgrade path')); continue
@@ -833,6 +878,7 @@ def upgrade_probe(exe):
     code,text=run([exe,'upgrade','--check'],timeout=40)
     PROBES[str(exe)]=(code,redact(text))
     if code: return None,None
+    text=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',text)
     try:
         d=json.loads(text)
         if isinstance(d,dict):
@@ -876,6 +922,9 @@ def thermo_upgrade(report,check):
         have=cli_version(cli) if cli else None
         if have and tuple(map(int,have.split('.')))>tuple(map(int,target.split('.'))):
             report['items'].append(dict(name='thermo-use',channel='app',status='manual',reason='newer CLI retained; owner installer would replace its alias',before=have,target=target)); return
+        if before==target and have==target:
+            report['items'].append(dict(name='thermo-use',channel='app',status='current',before=before,target=target))
+            return
         if not before or before==target:
             # The official owner installer verifies the signed App and supplies the CLI aliases.
             # Never substitute the private/source thermo repo installer that only installs CLI binaries.
@@ -890,8 +939,8 @@ def thermo_upgrade(report,check):
             row=step(report,'thermo-use','app',[exe,'app-control','updates','check','--yes','--json'],before=before,after=thermo_version,target=target)
             if row['exitCode']==0 and row['after']!=target:
                 row['status']='pending'; row['reason']='Thermo update requested; installed App has not reached the target version yet'
-    except Exception:
-        report['items'].append(dict(name='thermo-use',channel='app',status='manual',reason='Thermo owner installer/update could not be verified; see official thermo-use installation guide'))
+    except Exception as error:
+        report['items'].append(dict(name='thermo-use',channel='app',status='manual',reason='Thermo owner installer/update could not be verified; see official thermo-use installation guide',errorType=type(error).__name__))
 
 
 def plugin_target(key):
@@ -962,7 +1011,7 @@ def folder_hash(root):
     return h.hexdigest()
 
 
-def canonical_sources(names):
+def canonical_sources(names,inventory=None):
     # Read only the known skill locations in installed immutable plugin caches.
     allowed=set(plugin_names(names)); result={}
     roots=[]
@@ -973,13 +1022,13 @@ def canonical_sources(names):
         for e in entries if isinstance(entries,list) else [entries]:
             if isinstance(e,dict) and e.get('installPath'): roots.append((name,str(e.get('version','0.0.0')),Path(e['installPath'])))
     try:
-        for e in codex_entries():
+        for e in (codex_entries() if inventory is None else inventory):
             if e['name'] in allowed:
-                roots.append((e['name'],str(e.get('version','0.0.0')),HOME/HOSTS['codex']['home']/'plugins/cache'/e['marketplaceName']/e['name']/str(e['version'])))
+                roots.append((e['name'],str(e.get('version','0.0.0')),codex_cache()/e['marketplaceName']/e['name']/str(e['version'])))
     except (OSError,ValueError,RuntimeError): pass
     for name,v,root in roots:
         trusted=False
-        for cache in (HOME/HOSTS['claude']['home']/'plugins/cache',HOME/HOSTS['codex']['home']/'plugins/cache'):
+        for cache in (HOME/HOSTS['claude']['home']/'plugins/cache',codex_cache()):
             try: root.resolve().relative_to(cache.resolve()); trusted=True
             except ValueError: pass
         if not trusted: continue
@@ -996,9 +1045,14 @@ def canonical_sources(names):
 def refresh_copies(report,items,baseline,names,check):
     import uuid
     records=read(STATE/'copied-skills.json')
-    latest=canonical_sources(names) if not check else {}
+    if check:
+        latest=baseline
+    elif any(i.get('channel')=='codex-plugin' and i.get('status')=='manual' and i.get('name')=='codex' for i in report['items']):
+        latest=canonical_sources(names,[])
+    else:
+        latest=canonical_sources(names) if items else {}
     for item in items:
-        if item['status']!='manual' or check:
+        if item['status']!='manual':
             report['items'].append(item); continue
         path=Path(item['path']).resolve()
         try:
@@ -1016,6 +1070,10 @@ def refresh_copies(report,items,baseline,names,check):
                 item['reason']='newer managed skill retained';report['items'].append(item);continue
             if current not in known:
                 item['reason']='local copy differs from known owner baseline; preserved';report['items'].append(item);continue
+            if check:
+                item.update(status='available',before=old_version,target=selected_version)
+                item.pop('reason',None)
+                report['items'].append(item);continue
             STATE.mkdir(parents=True,exist_ok=True)
             if path.parent.stat().st_dev!=STATE.stat().st_dev:
                 item['reason']='cross-filesystem skill replacement needs manual review';report['items'].append(item);continue
@@ -1055,8 +1113,9 @@ def upgrade(args):
         names=list(args.names) if args.names else NAMES+['use-family']
         if automatic: names=[n for n in names if not os.environ.get(n.upper().replace('-','_')+'_NO_AUTO_UPGRADE')]
         initial_plugins=plugin_entries()  # reject a corrupt registry before touching any tool
-        try: initial_codex=codex_entries()
-        except (OSError,ValueError,RuntimeError): initial_codex=[]
+        try: inventory=initial_codex=codex_entries()
+        except (OSError,ValueError,RuntimeError) as err:
+            inventory=err;initial_codex=[]
         unknown=set(names)-set(NAMES+['use-family'])
         if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
         pinned={n for n in names if n in PINNABLE and pin_file(n).exists()}
@@ -1064,7 +1123,7 @@ def upgrade(args):
             report['items'].append(dict(name=name,channel='cli',status='pinned',target=read(pin_file(name)).get('version')))
         names=[n for n in names if n not in pinned]
         progress(report,tr('copies'))
-        copy_baselines=canonical_sources(names) if not args.check else {}
+        copy_baselines=canonical_sources(names,initial_codex)
         limited=github_limit_reached() if any(installed_cli(n) for n in names if n not in ('thermo-use','use-family')) else False
         PROBES.clear()
         # Each installed CLI owns its installer, native apps and skill refresh. Do not install missing tools.
@@ -1078,6 +1137,9 @@ def upgrade(args):
                 continue
             exe=installed_cli(name)
             if not exe: continue
+            shadowed=shadowed_clis(name,exe)
+            if shadowed:
+                report.setdefault('duplicates',[]).append(dict(name=name,active=exe,shadowed=shadowed))
             if limited:
                 report['items'].append(dict(name=name,channel='cli',status='pending',before=cli_version(exe),target=None,reason='GitHub API rate limit reached; CLI upgrade deferred'));continue
             code,help_text=run([exe,'--help'],timeout=15)
@@ -1093,7 +1155,10 @@ def upgrade(args):
                 reason=failure_reason(probe_code,probe_text,'cli') if probe_code else 'latest version could not be checked; installer not run'
                 if reason=='owner command failed; see private upgrade log':reason='latest version could not be checked; installer not run'
                 if 'GitHub API rate limit' in reason:limited=True
-                report['items'].append(dict(name=name,channel='cli',status='pending' if limited else 'unverified',before=before,target=None,reason=reason));continue
+                row=dict(name=name,channel='cli',status='pending' if limited else 'unverified',before=before,target=None,reason=reason)
+                if probe_text:
+                    row['diagnostic']=probe_diagnostic([exe,'upgrade','--check'],probe_code,probe_text,'version-check')
+                report['items'].append(row);continue
             if not args.check and before and target and tuple(map(int,before.split('.')))>tuple(map(int,target.split('.'))):
                 report['items'].append(dict(name=name,channel='cli',status='current',before=before,target=target,reason='newer installed version retained')); continue
             if args.check:
@@ -1115,7 +1180,7 @@ def upgrade(args):
             row=step(report,root.name,'skill',['git','-C',root,'pull','--ff-only']);row['path']=str(root)
             after=head() if row['status']=='completed' and before else None
             if after and after!=before: row.update(status='updated',before=before,after=after)
-        codex_upgrade(report,names,args.check)
+        codex_upgrade(report,names,args.check,inventory)
         if not args.check:
             entries=[e for e in plugin_entries() if e['key'].split('@')[0] in plugin_names(names)]
             claude=shutil.which('claude')
@@ -1136,7 +1201,15 @@ def upgrade(args):
             report['items'].extend(dict(name=e['key'],channel='plugin',status='installed',before=e.get('version')) for e in plugin_entries() if e['key'].split('@')[0] in plugin_names(names))
         progress(report,tr('verify'))
         refresh_copies(report,unmanaged,copy_baselines,names,args.check)
-        report['ok']=all(i['status'] not in ('failed','manual','unverified','pending') for i in report['items'])
+        # Preserve the nonzero exit for unresolved work. Surface verified
+        # progress separately so one failed channel cannot obscure the rest.
+        counts={}
+        for item in report['items']:
+            status=item['status']
+            counts[status]=counts.get(status,0)+1
+        report['counts']=counts
+        report['ok']=not any(k in counts for k in ('failed','manual','unverified','pending'))
+        report['partial']=not report['ok'] and any(k in counts for k in ('updated','current','available','completed'))
         report['finished']=time.time(); report.pop('json')
         if not args.check: save(STATE/'last-report.json',report)
         progress(report)
@@ -1313,6 +1386,10 @@ def print_report(report,verbose=False):
         print('  '+paint('!','yellow','bold')+' '+tr(title,count=len(names)).rstrip(':：'))
         print('    '+paint(sep.join(names),'dim'))
         print('    '+paint(tip,'dim'))
+    for duplicate in report.get('duplicates',[]):
+        print('  '+duplicate['name']+(' 使用 ' if UI_LANG=='zh' else ' using ')+home_path(duplicate['active']))
+        for path in duplicate['shadowed']:
+            print('    '+('保留其他安装 ' if UI_LANG=='zh' else 'Other installation preserved ')+home_path(path))
     if copied:
         names=list(dict.fromkeys(tool_name(i) for i in copied))
         print('  '+paint('·','dim')+' '+tr('preserved',tools=len(names),copies=len(copied)))
