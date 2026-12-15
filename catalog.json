@@ -46,7 +46,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "chrome-use",
-      "version": "1.5.315",
+      "version": "1.5.316",
       "license": "Apache-2.0",
       "platforms": [
         "darwin-arm64",
@@ -58,7 +58,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/chrome-use",
-        "tag": "v1.5.315",
+        "tag": "v1.5.316",
         "bin": "chrome-use",
         "checksumSuffix": ".sha256"
       },
@@ -156,7 +156,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "iphone-use",
-      "version": "0.33.0",
+      "version": "0.34.0",
       "license": "PolyForm-Shield-1.0.0",
       "platforms": [
         "darwin-arm64",
@@ -165,7 +165,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/iphone-use",
-        "tag": "v0.33.0",
+        "tag": "v0.34.0",
         "bin": "iphone-use-mcp",
         "checksumSuffix": ".sha256"
       },
