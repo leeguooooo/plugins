@@ -85,6 +85,16 @@ class ManagerTests(unittest.TestCase):
         patcher=patch.object(u,'github_auth',side_effect=lambda:contextlib.nullcontext());patcher.start();self.addCleanup(patcher.stop)
         self.args=SimpleNamespace(automatic=False,check=False,json=True,names=['chrome-use','mail-use'])
 
+    def test_pins_skip_update_and_check(self):
+        self.args.names=['chrome-use']
+        u.save(u.pin_file('chrome-use'),dict(version='1.2.3'))
+        with patch.object(u,'installed_cli',side_effect=AssertionError('probed pinned CLI')), patch.object(u,'plugin_entries',return_value=[]), patch.object(u,'git_roots',return_value=[]):
+            for check in (False,True):
+                self.args.check=check
+                result,code=u.upgrade(self.args)
+                self.assertEqual(code,0)
+                self.assertEqual(result['items'],[dict(name='chrome-use',channel='cli',status='pinned',target='1.2.3')])
+
     def test_real_install_version_readback_and_unknown_executable_preserved(self):
         launcher=u.install_bytes(SOURCE.read_bytes(),u.VERSION)
         self.assertIn(u.MARKER,Path(launcher).read_text(encoding='utf-8'))
@@ -265,7 +275,7 @@ class ManagerTests(unittest.TestCase):
         def fetch(url):
             self.assertIn('/releases/download/v1.2.3/',url)
             return (expected+'  out/fixture.tar.gz').encode() if url.endswith('.sha256') else archive
-        with tempfile.TemporaryDirectory() as tmp, patch.object(u,'BIN',Path(tmp)), patch.object(u,'installed_cli',return_value=None), patch.object(u,'member_asset',return_value='fixture.tar.gz'), patch.object(u,'fetch',side_effect=fetch):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u,'STATE',Path(tmp)/'state'), patch.object(u,'BIN',Path(tmp)), patch.object(u,'installed_cli',return_value=None), patch.object(u,'member_asset',return_value='fixture.tar.gz'), patch.object(u,'fetch',side_effect=fetch):
             spec=['chatgpt-use@1.2.3']
             dest=Path(tmp)/'chatgpt-use'
             good=expected
@@ -276,6 +286,17 @@ class ManagerTests(unittest.TestCase):
             self.assertTrue(u.install_members(spec)['ok'])
             self.assertEqual(dest.read_bytes(),binary)
             self.assertFalse(u.install_members(spec)['ok'])
+
+            pin=u.pin_file('chatgpt-use')
+            self.assertEqual(u.read(pin)['version'],'1.2.3')
+            self.assertEqual(u.install_members(['chatgpt-use'])['items'][0]['status'],'pinned')
+            self.assertTrue(u.install_members(spec,rollback=True)['ok'])
+            dest.write_bytes(b'changed')
+            self.assertFalse(u.install_members(spec,rollback=True)['ok'])
+            self.assertEqual(dest.read_bytes(),b'changed')
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(u.main(['unpin','chatgpt-use','--json']),0)
+            self.assertFalse(pin.exists())
 
     def test_invalid_and_conflicting_pins_never_download(self):
         with patch.object(u,'fetch') as fetch:

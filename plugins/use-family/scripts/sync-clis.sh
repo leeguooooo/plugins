@@ -46,6 +46,7 @@ mkdir "$lock" 2>/dev/null || exit 0
 trap 'rmdir "$lock" 2>/dev/null' EXIT
 
 echo "$installed" | while read -r name want; do
+  [ -f "${USE_MANAGER_STATE:-$HOME/.local/state/use-family}/pins/$name.json" ] && continue
   env_off=$(echo "$name" | tr 'a-z-' 'A-Z_')_NO_AUTO_UPGRADE
   eval "[ -n \"\${$env_off:-}\" ]" && continue
   command -v "$name" >/dev/null 2>&1 || continue  # not installed: doctor.sh names it

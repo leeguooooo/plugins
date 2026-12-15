@@ -627,12 +627,37 @@ def member_asset(name):
     return name+'-'+target+'.tar.gz'
 
 
-def pinned_member(name,wanted):
+def pin_file(name):
+    if name not in PINNABLE: raise ValueError('Unsupported version pin: '+name)
+    return STATE/'pins'/(name+'.json')
+
+
+def digest(path):
+    sha=hashlib.sha256()
+    with path.open('rb') as src:
+        for chunk in iter(lambda:src.read(1024*1024),b''): sha.update(chunk)
+    return sha.hexdigest()
+
+
+def pinned_member(name,wanted,rollback=False):
     path=installed_cli(name)
-    if path:
+    dest=BIN/name
+    receipt=pin_file(name)
+    old=read(receipt)
+    if rollback:
+        if not isinstance(old,dict) or not old.get('managed') or old.get('path')!=str(dest):
+            raise ValueError('Rollback requires a managed pin')
+        if path and Path(path)!=dest: raise ValueError('Another CLI shadows the managed pin')
+        if dest.is_symlink() or not dest.is_file() or digest(dest)!=old.get('digest'):
+            raise ValueError('Managed CLI changed; left untouched')
+    elif path:
         current=cli_version(path)
         if current!=wanted: raise ValueError(f'Existing CLI ({current}) left untouched; requested {wanted}')
-        return dict(name=name,status='current',version=current,path=path)
+        if not receipt.exists(): save(receipt,dict(version=current,path=str(path),managed=False))
+        elif not isinstance(old,dict) or old.get('version')!=wanted: raise ValueError('Conflicting pin; unpin first')
+        return dict(name=name,status='current',version=current,path=str(path),pinned=True)
+    elif receipt.exists() and (not isinstance(old,dict) or old.get('version')!=wanted):
+        raise ValueError('Conflicting pin; unpin first')
     asset=member_asset(name)
     url=f'https://github.com/leeguooooo/{REPOS.get(name,name)}/releases/download/v{wanted}/{asset}'
     checksum=fetch(url+'.sha256').decode('ascii').split()
@@ -652,12 +677,24 @@ def pinned_member(name,wanted):
                 shutil.copyfileobj(tar.extractfile(entries[0]),out)
             candidate.chmod(0o755)
             if cli_version(candidate)!=wanted: raise ValueError('Binary version mismatch')
-            dest=BIN/name
-            os.link(candidate,dest)  # atomic, never replace a concurrent installation
+            record=dict(version=wanted,path=str(dest),managed=True,digest=digest(candidate))
+            backup=Path(temp)/'previous'
+            if rollback:
+                os.link(dest,backup,follow_symlinks=False)
+                if backup.is_symlink() or digest(backup)!=old['digest'] or not dest.samefile(backup):
+                    raise ValueError('CLI changed during download')
+                os.replace(candidate,dest)
+            else:
+                os.link(candidate,dest)
+            try: save(receipt,record)
+            except OSError:
+                if rollback: os.replace(backup,dest)
+                else: dest.unlink()
+                raise
     return dict(name=name,status='installed',path=str(dest),version=wanted,sha256=checksum[0],asset=url)
 
 
-def install_members(names):
+def install_members(names,rollback=False):
     # Explicit opt-in: the user asked for these tools, so run each owner's own installer (the
     # same one-liner doctor.sh prints) and read back the CLI. Already installed CLIs are left alone.
     requested={}
@@ -675,10 +712,14 @@ def install_members(names):
     if os.name=='nt': raise RuntimeError("Installing family CLIs needs a POSIX shell; on Windows run the member's install.ps1")
     items=[]
     for name in dict.fromkeys(names):
+        if rollback and not requested[name]: raise ValueError('Use rollback NAME@X.Y.Z')
         if requested[name]:
-            try: items.append(pinned_member(name,requested[name]))
+            try: items.append(pinned_member(name,requested[name],rollback))
             except (OSError,ValueError,tarfile.TarError) as e:
                 items.append(dict(name=name,status='failed',reason=str(e)))
+            continue
+        if name in PINNABLE and pin_file(name).exists():
+            items.append(dict(name=name,status='pinned',version=read(pin_file(name)).get('version')))
             continue
         if installed_cli(name): items.append(dict(name=name,status='current',path=installed_cli(name))); continue
         url=f'https://raw.githubusercontent.com/leeguooooo/{REPOS.get(name,name)}/main/install.sh'
@@ -1018,6 +1059,10 @@ def upgrade(args):
         except (OSError,ValueError,RuntimeError): initial_codex=[]
         unknown=set(names)-set(NAMES+['use-family'])
         if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
+        pinned={n for n in names if n in PINNABLE and pin_file(n).exists()}
+        for name in sorted(pinned):
+            report['items'].append(dict(name=name,channel='cli',status='pinned',target=read(pin_file(name)).get('version')))
+        names=[n for n in names if n not in pinned]
         progress(report,tr('copies'))
         copy_baselines=canonical_sources(names) if not args.check else {}
         limited=github_limit_reached() if any(installed_cli(n) for n in names if n not in ('thermo-use','use-family')) else False
@@ -1388,7 +1433,11 @@ def main(argv=None):
     ins.add_argument('names',nargs='*',help=tr('help_install_names'))
     ins.add_argument('--local',action='store_true',help=tr('help_local'))
     ins.add_argument('--auto',action='store_true',help=tr('help_auto_flag')); ins.add_argument('--json',action='store_true',help=tr('help_json'))
-    up=commands.add_parser('upgrade',help=tr('help_upgrade'),description=tr('help_upgrade'))
+    for action in ('unpin','rollback'):
+        cmd=commands.add_parser(action,help='Remove pin (NAME)' if action=='unpin' else 'Replace managed pin (NAME@X.Y.Z)')
+        cmd.add_argument('name')
+        cmd.add_argument('--json',action='store_true')
+    up=commands.add_parser('upgrade' ,help=tr('help_upgrade'),description=tr('help_upgrade'))
     family=commands.add_parser('update',help=tr('help_update'),description=tr('help_update'))
     for command in (up,family):
         command.add_argument('names',nargs='*',help=tr('help_names') if command is family else argparse.SUPPRESS)
@@ -1410,9 +1459,16 @@ def main(argv=None):
         if args.command in ('upgrade','update') and args.context:
             if not args.automatic: raise RuntimeError('Scheduler context is only for automatic runs')
             apply_context(args.context)
-        if args.command=='install' and args.names:
+        if args.command=='unpin':
+            with lock(): pin_file(args.name).unlink(missing_ok=True)
+            result,code=dict(ok=True,name=args.name,pinned=False),0
+        elif args.command=='rollback':
+            with lock(): result=install_members([args.name],rollback=True)
+            code=0 if result['ok'] else 2
+        elif args.command=='install' and args.names:
             if args.local or args.auto: raise RuntimeError('--local/--auto install the manager; pass member names without them')
-            result=install_members(args.names); code=0 if result['ok'] else 2
+            with lock(): result=install_members(args.names)
+            code=0 if result['ok'] else 2
         elif args.command=='install':
             if args.local: latest,content=VERSION,SCRIPT.read_bytes()
             else:
@@ -1447,7 +1503,7 @@ def main(argv=None):
             if args.hours<1: raise RuntimeError('--hours must be at least 1')
             result,code=auto(args),0
         else:
-            result,code=dict(version=VERSION,clis=[dict(name=n,path=p,version=cli_version(p)) for n in NAMES if (p:=installed_cli(n))],plugins=plugin_entries(),codexPlugins=[p for p in codex_entries() if p['name'] in NAMES+['use-family']],auto=read(CONFIG),lastRun=read(STATE/'last-report.json'),lastManagerRun=read(STATE/'last-manager-report.json')),0
+            result,code=dict(version=VERSION,pins={n:read(pin_file(n)) for n in sorted(PINNABLE) if pin_file(n).exists()},clis=[dict(name=n,path=p,version=cli_version(p)) for n in NAMES if (p:=installed_cli(n))],plugins=plugin_entries(),codexPlugins=[p for p in codex_entries() if p['name'] in NAMES+['use-family']],auto=read(CONFIG),lastRun=read(STATE/'last-report.json'),lastManagerRun=read(STATE/'last-manager-report.json')),0
         if args.json or args.command in ('status','doctor','bootstrap') or (args.command=='auto' and args.action=='status'):
             print(json.dumps(result,ensure_ascii=False,indent=2))
         elif args.command in ('upgrade','update','report'):
