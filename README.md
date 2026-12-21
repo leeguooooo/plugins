@@ -247,22 +247,6 @@ Portable long-term memory for AI coding agents — Markdown notes in a private g
 
 ---
 
-### [ocs](https://github.com/leeguooooo/open-cross-session)
-
-open-cross-session — AI coding agents talking to each other: Claude Code, Codex and Pi sessions on this machine, and on paired machines on the same LAN over a mutually authenticated, encrypted link. Message, wake, delegate, get notified when a peer goes idle. One static binary, no server.
-
-**Claude Code:** `/plugin install ocs@leeguooooo-plugins`
-
----
-
-### [sflow](https://github.com/leeguooooo/session-flow)
-
-Session Flow — run one JSON workflow across separate Claude Code, Codex, Pi and Antigravity (agy) sessions: each step in its own native TUI, a dependency graph with parallel steps, results passed and hash-checked over OCS, never auto-committed or resent. Trust and approval prompts are asked in your conversation and answered with your choice. macOS/Linux; needs tmux and ocs.
-
-**Claude Code:** `/plugin install sflow@leeguooooo-plugins`
-
----
-
 ### [bitwarden-use](https://github.com/leeguooooo/bitwarden-use)
 
 Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.
