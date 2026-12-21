@@ -33,7 +33,12 @@ download failed (network, GitHub API). An update being available is not an error
 
 - The latest version is the newest non-prerelease GitHub release of `leeguooooo/<name>`
   (tag `vX.Y.Z`). Use `https://api.github.com/repos/leeguooooo/<name>/releases/latest`
-  with a short timeout; honour `GITHUB_TOKEN` if set.
+  with a short timeout. Send `Authorization: Bearer <token>` with the first non-empty of
+  `GH_TOKEN` and `GITHUB_TOKEN` (anonymous API calls share 60 an hour per IP; `use upgrade`
+  checks every tool at once and passes the `gh` login as both). If the token is rejected
+  (401 or 403), retry once without it, so a stale token never breaks the check; after that,
+  the `https://github.com/leeguooooo/<name>/releases/latest` redirect is a quota-free
+  fallback. Never print the token.
 - If a use already has an equivalent command (`update`), keep it and add `upgrade` as the
   name the docs use. Do not break existing commands.
 - Never ask for or handle credentials. Never upgrade without being invoked or explicitly opted into `use auto enable` — except that a
