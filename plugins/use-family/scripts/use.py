@@ -644,6 +644,13 @@ def codex_upgrade(report,names,check,inventory=None):
             except (ValueError,RuntimeError): observed={}
             behind=[p for p in chosen if version(targets.get(p['pluginId'])) and version(observed.get(p['pluginId'],{}).get('version')) and tuple(map(int,version(observed[p['pluginId']]['version']).split('.')))<tuple(map(int,version(targets[p['pluginId']]).split('.')))]
             if code or not behind or attempt==CODEX_READBACK_TRIES-1: break
+            if attempt==0:
+                # The marketplace upgrade only refreshes the catalog snapshot; codex plugin add installs
+                # the snapshot's version over the old one and keeps the plugin enabled.
+                for p in behind:
+                    add_code,add_text=run([shutil.which('codex'),'plugin','add',p['pluginId'],'--json'])
+                    write_log('\nCodex plugin add '+p['pluginId']+'\n'+add_text)
+                continue
             time.sleep(3)
         installed_set={p['pluginId'] for p in group}
         for p in chosen:
