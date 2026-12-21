@@ -30,6 +30,9 @@ ALIASES = {'thermo-use':['thermo-use','thermo'], 'bitwarden-use':['bitwarden-use
 # Owner repos whose name differs from the member; profile-use ships inside its skill, no CLI to install.
 REPOS = {'ocs':'open-cross-session','sflow':'session-flow'}
 NO_CLI = ['profile-use']
+# CLI-only tools by the same author that follow the upgrade convention but are not family members:
+# use update upgrades them when installed and never installs them; doctor and install ignore them.
+COMPANIONS = ['shikigami','lark-cli-ext']
 # Exit code when another process holds the lock: startup hooks treat it as nothing to do.
 LOCK_BUSY = 75
 HOME = Path.home()
@@ -332,7 +335,7 @@ def github_auth():
 def env():
     e = dict(os.environ, USE_NO_UPDATE_CHECK='1', USE_MANAGER_RUNNING='1', GIT_TERMINAL_PROMPT='0')
     for key,value in UPGRADE_AUTH.items():e.setdefault(key,value)
-    for n in NAMES: e[n.upper().replace('-','_')+'_NO_UPDATE_CHECK']='1'
+    for n in NAMES+COMPANIONS: e[n.upper().replace('-','_')+'_NO_UPDATE_CHECK']='1'
     return e
 
 
@@ -1121,13 +1124,13 @@ def upgrade(args):
     with lock(),github_auth():
         progress(report,tr('scan'))
         if automatic: save(STATE/'last-attempt.json',{'at':time.time()})
-        names=list(args.names) if args.names else NAMES+['use-family']
+        names=list(args.names) if args.names else NAMES+COMPANIONS+['use-family']
         if automatic: names=[n for n in names if not os.environ.get(n.upper().replace('-','_')+'_NO_AUTO_UPGRADE')]
         initial_plugins=plugin_entries()  # reject a corrupt registry before touching any tool
         try: inventory=initial_codex=codex_entries()
         except (OSError,ValueError,RuntimeError) as err:
             inventory=err;initial_codex=[]
-        unknown=set(names)-set(NAMES+['use-family'])
+        unknown=set(names)-set(NAMES+COMPANIONS+['use-family'])
         if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
         pinned={n for n in names if n in PINNABLE and pin_file(n).exists()}
         for name in sorted(pinned):
@@ -1335,7 +1338,7 @@ def print_report(report,verbose=False):
     items=report.get('items',[])
     if report.get('skipped'):
         print({'not due':tr('not_due'),'automatic upgrades disabled':tr('disabled')}.get(report['skipped'],report['skipped'])); return
-    known=set(NAMES+['use-family','use'])
+    known=set(NAMES+COMPANIONS+['use-family','use'])
     tools={tool_name(i) for i in items if tool_name(i) in known}
     changes={}
     wanted='available' if report.get('check') else 'updated'
@@ -1429,7 +1432,7 @@ def schedule(kind,enable):
     label='com.leeguooooo.use-upgrade'
     context=STATE/'scheduler-context.json'
     values=dict(USE_MANAGER_STATE=str(STATE),USE_MANAGER_HOME=str(INSTALL),USE_MANAGER_BIN=str(BIN),USE_FAMILY_DIR=str(BASE),PATH=os.environ.get('PATH',''))
-    for key in ['USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE']+[n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+['use-family']]:
+    for key in ['USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE']+[n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+['use-family']]:
         if os.environ.get(key): values[key]='1'
     command=([str(BIN/'use')] if kind in ('Darwin','Linux') else [sys.executable,str(SCRIPT)])+['update','--automatic','--json','--context',str(context)]
     if kind=='Darwin':
@@ -1495,7 +1498,7 @@ def auto(args):
 def apply_context(file):
     global STATE,CONFIG,INSTALL,BIN,BASE
     data=read(Path(file))
-    keys={'USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR','PATH','USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE'}|{n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+['use-family']}
+    keys={'USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR','PATH','USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE'}|{n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+['use-family']}
     if not isinstance(data,dict) or set(data)-keys: raise RuntimeError('Invalid scheduler context')
     for key in ('USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR'):
         if not isinstance(data.get(key),str) or not Path(data[key]).is_absolute(): raise RuntimeError('Scheduler context requires absolute manager paths')
@@ -1591,7 +1594,7 @@ def main(argv=None):
             if args.hours<1: raise RuntimeError('--hours must be at least 1')
             result,code=auto(args),0
         else:
-            result,code=dict(version=VERSION,pins={n:read(pin_file(n)) for n in sorted(PINNABLE) if pin_file(n).exists()},clis=[dict(name=n,path=p,version=cli_version(p)) for n in NAMES if (p:=installed_cli(n))],plugins=plugin_entries(),codexPlugins=[p for p in codex_entries() if p['name'] in NAMES+['use-family']],auto=read(CONFIG),lastRun=read(STATE/'last-report.json'),lastManagerRun=read(STATE/'last-manager-report.json')),0
+            result,code=dict(version=VERSION,pins={n:read(pin_file(n)) for n in sorted(PINNABLE) if pin_file(n).exists()},clis=[dict(name=n,path=p,version=cli_version(p)) for n in NAMES+COMPANIONS if (p:=installed_cli(n))],plugins=plugin_entries(),codexPlugins=[p for p in codex_entries() if p['name'] in NAMES+['use-family']],auto=read(CONFIG),lastRun=read(STATE/'last-report.json'),lastManagerRun=read(STATE/'last-manager-report.json')),0
         if args.json or args.command in ('status','doctor','bootstrap') or (args.command=='auto' and args.action=='status'):
             print(json.dumps(result,ensure_ascii=False,indent=2))
         elif args.command in ('upgrade','update','report'):
