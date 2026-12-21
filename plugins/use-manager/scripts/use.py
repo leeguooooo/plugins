@@ -908,7 +908,43 @@ def upgrade_probe(exe):
 
 
 def expected_cli(exe):
-    return upgrade_probe(exe)[1]
+    return cached_probe(exe)[1]
+
+
+# Results of each installed CLI's --help and upgrade --check, gathered side by side before the
+# per-tool loop: every check is its own network round trip, and one after another they took most
+# of a use update. Upgrades themselves still run one at a time.
+PREFETCH={}
+
+
+def prefetch_clis(names):
+    from concurrent.futures import ThreadPoolExecutor
+    jobs=[(n,exe) for n in names if n not in ('thermo-use','use-family') and (exe:=installed_cli(n))]
+    def one(job):
+        name,exe=job
+        help_result=run([exe,'--help'],timeout=15)
+        wants=help_result[0]==0 and (name=='wechat-use' or re.search(r'\bupgrade\b',help_result[1]))
+        return str(exe),dict(help=help_result,probe=upgrade_probe(exe) if wants else None,version=cli_version(exe))
+    PREFETCH.clear()
+    if not jobs: return
+    with ThreadPoolExecutor(max_workers=min(8,len(jobs))) as pool:
+        PREFETCH.update(pool.map(one,jobs))
+
+
+def cached_help(exe):
+    hit=PREFETCH.get(str(exe))
+    return hit['help'] if hit else run([exe,'--help'],timeout=15)
+
+
+def cached_version(exe):
+    # Only for the version before an upgrade; the readback after one always asks the CLI again.
+    hit=PREFETCH.get(str(exe))
+    return hit['version'] if hit and hit.get('version') else cli_version(exe)
+
+
+def cached_probe(exe):
+    hit=PREFETCH.get(str(exe))
+    return hit['probe'] if hit and hit['probe'] is not None else upgrade_probe(exe)
 
 
 def thermo_version():
@@ -1140,6 +1176,7 @@ def upgrade(args):
         copy_baselines=canonical_sources(names,initial_codex)
         limited=github_limit_reached() if any(installed_cli(n) for n in names if n not in ('thermo-use','use-family')) else False
         PROBES.clear()
+        if not limited: prefetch_clis(names)
         # Each installed CLI owns its installer, native apps and skill refresh. Do not install missing tools.
         for name in names:
             progress(report,tr('check_tool' if args.check else 'upgrade_tool',name=name))
@@ -1156,13 +1193,13 @@ def upgrade(args):
                 report.setdefault('duplicates',[]).append(dict(name=name,active=exe,shadowed=shadowed))
             if limited:
                 report['items'].append(dict(name=name,channel='cli',status='pending',before=cli_version(exe),target=None,reason='GitHub API rate limit reached; CLI upgrade deferred'));continue
-            code,help_text=run([exe,'--help'],timeout=15)
+            code,help_text=cached_help(exe)
             if code:
                 report['items'].append(dict(name=name,channel='cli',status='unverified',exitCode=code,reason='CLI help could not be read; upgrade support not determined',diagnostic=probe_diagnostic([exe,'--help'],code,help_text,'cli-help')));continue
-            probe=upgrade_probe(exe) if name=='wechat-use' else (None,None)
+            probe=cached_probe(exe) if name=='wechat-use' else (None,None)
             if not re.search(r'\bupgrade\b',help_text) and name!='wechat-use':
                 report['items'].append(dict(name=name,channel='cli',status='manual',reason='installed version has no upgrade command')); continue
-            before=probe[0] or cli_version(exe)
+            before=probe[0] or cached_version(exe)
             target=probe[1] if name=='wechat-use' else expected_cli(exe)
             if not target:
                 probe_code,probe_text=PROBES.get(str(exe),(0,''))
