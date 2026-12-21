@@ -187,12 +187,12 @@
     {
       "name": "message-use",
       "description": "iMessage & SMS for AI agents through macOS Messages — read, search, watch and send texts, and pull verification codes (短信验证码) out of incoming messages with `message-use code --wait`. Read-only database access; sending previews until confirmed.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/message-use.git",
-        "ref": "v0.1.4"
+        "ref": "v0.1.5"
       },
       "homepage": "https://github.com/leeguooooo/message-use",
       "skills": [
@@ -207,12 +207,12 @@
     {
       "name": "paste-use",
       "description": "Pastyx clipboard history for AI agents — list, search and read what you copied (text, links, code, images with recognised text, files), re-copy an old clip, or put text on the clipboard. Reads the app's local database read-only (no sign-in, works offline); secret-looking values are masked by default. macOS and Windows.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/paste-use.git",
-        "ref": "v0.1.2"
+        "ref": "v0.1.3"
       },
       "homepage": "https://github.com/leeguooooo/paste-use",
       "skills": [
@@ -344,12 +344,12 @@
     {
       "name": "sflow",
       "description": "Session Flow — run one JSON workflow across separate Claude Code, Codex, Pi and Antigravity (agy) sessions: each step in its own native TUI, a dependency graph with parallel steps, results passed and hash-checked over OCS, never auto-committed or resent. Trust and approval prompts are asked in your conversation and answered with your choice. macOS/Linux; needs tmux and ocs.",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/session-flow.git",
-        "ref": "v0.8.1"
+        "ref": "v0.8.2"
       },
       "homepage": "https://github.com/leeguooooo/session-flow",
       "skills": [
@@ -364,12 +364,12 @@
     {
       "name": "bitwarden-use",
       "description": "Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.",
-      "version": "0.12.5",
+      "version": "0.12.6",
       "category": "security",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/bitwarden-use.git",
-        "ref": "v0.12.5"
+        "ref": "v0.12.6"
       },
       "homepage": "https://github.com/leeguooooo/bitwarden-use",
       "skills": [

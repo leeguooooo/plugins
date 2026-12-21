@@ -245,7 +245,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "message-use",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -254,7 +254,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/message-use",
-        "tag": "v0.1.4"
+        "tag": "v0.1.5"
       },
       "skills": [
         "./skills/message-use"
@@ -268,7 +268,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "paste-use",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -278,7 +278,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/paste-use",
-        "tag": "v0.1.2"
+        "tag": "v0.1.3"
       },
       "skills": [
         "./skills/paste-use"
@@ -457,7 +457,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "sflow",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -468,7 +468,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/session-flow",
-        "tag": "v0.8.1"
+        "tag": "v0.8.2"
       },
       "skills": [
         "./skills/sflow"
@@ -480,7 +480,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "bitwarden-use",
-      "version": "0.12.5",
+      "version": "0.12.6",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -488,7 +488,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/bitwarden-use",
-        "tag": "v0.12.5"
+        "tag": "v0.12.6"
       },
       "skills": [
         "./"
