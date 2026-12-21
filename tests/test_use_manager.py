@@ -37,6 +37,14 @@ class ManagerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents,grok'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'installed_cli',lambda n:None):
             result=u.doctor(['mail-use','profile-use'])
         self.assertEqual(result['hosts'],['agents','grok']); self.assertEqual(result['missing'],['mail-use'])
+    def test_doctor_without_names_only_reports_uses_the_user_picked(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'HOME',Path(tmp)), patch.object(u,'BASE',Path(tmp)/'fam'), patch.object(u,'installed_cli',lambda n:'/x/ocs' if n=='ocs' else None):
+            (Path(tmp)/'fam/mail-use/.git').mkdir(parents=True)
+            result=u.doctor()
+        self.assertEqual(result['missing'],['mail-use'])
+        self.assertNotIn('chrome-use',result['missing'])
+        self.assertIn('chrome-use',result['available'])
+        self.assertNotIn('ocs',result['available'])
     def test_unknown_host_is_refused(self):
         with patch.dict(os.environ,{'USE_HOSTS':'nope'}), self.assertRaises(RuntimeError): u.active_hosts()
     def test_plugin_versions_picks_newest_family_entry(self):

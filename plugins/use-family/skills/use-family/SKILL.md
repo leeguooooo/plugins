@@ -103,4 +103,4 @@ commands automatically. Report attention items and whether a new session is need
 2. Redacted by default. Raw values only at the moment of use, never in the final reply.
 3. Never bypass a Touch ID or unlock prompt, and never handle the master password.
 4. Before committing to any repo that could echo personal data, run `profile-use leak-scan --staged --all-profiles`.
-5. A member CLI is missing → this plugin's session-start check names its installer, plus `install-clis.sh` for all missing ones at once; ask the user before running either. The small `use` manager is bundled with this plugin; daily scheduling remains opt-in.
+5. Which uses are installed is the user's choice. A task needs a use that isn't installed → name it and ask before installing (`use install <name>`, or its plugin). A use the user installed is missing its CLI → this plugin's session-start check names its installer; ask the user before running it. Never install the whole family unasked. Daily scheduling remains opt-in.

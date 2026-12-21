@@ -1,7 +1,9 @@
-# Install the *-use family as agent skills for Codex on Windows.
-#   irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.ps1 | iex
-# Re-run to update: every use is a git checkout under ~\.agents\use-family, linked into
-# ~\.agents\skills with directory junctions (no admin rights needed).
+# Install the *-use skills you pick for Codex on Windows.
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.ps1))) mail-use ocs
+#   $env:USE_PICK = 'mail-use ocs'; irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.ps1 | iex
+# No names: updates the ones already picked (and the routing skill), adds nothing. --all: every use.
+# Every use is a git checkout under ~\.agents\use-family, linked into ~\.agents\skills with
+# directory junctions (no admin rights needed).
 # macOS-only uses (wechat-use, iphone-use, cookie-use, bitwarden-use, message-use) are skipped, and so are
 # motion-use until it supports Windows and switch-use (macOS and Linux only).
 $ErrorActionPreference = 'Stop'
@@ -26,6 +28,15 @@ $Uses = [ordered]@{
 }
 # Uses whose repo name differs from the use name.
 $Repos = @{ 'ocs' = 'open-cross-session' }
+
+# Which uses to install is the user's choice: named ones, --all, or the ones already checked out.
+$Want = @($args) + @("$env:USE_PICK" -split '[\s,]+') | Where-Object { $_ }
+$Picked = @()
+if ($Want -contains '--all') { $Picked = @($Uses.Keys) }
+else {
+  foreach ($w in $Want) { if (-not $Uses.Contains($w)) { throw "unknown use: $w (one of: $($Uses.Keys -join ', '))" } }
+  $Picked = @($Uses.Keys | Where-Object { ($Want -contains $_) -or (Test-Path (Join-Path (Join-Path $Base $_) '.git')) })
+}
 
 $Failed = @()
 # A failure is reported and recorded, never fixed by force.
@@ -60,7 +71,7 @@ function Add-SkillLink([string]$Target, [string]$Name) {
 Get-Repo 'plugins' (Join-Path $Base 'plugins')
 if (Test-Path (Join-Path $Base 'plugins\.git')) { Add-SkillLink (Join-Path $Base 'plugins\plugins\use-family\skills\use-family') 'use-family' }
 
-foreach ($name in $Uses.Keys) {
+foreach ($name in $Picked) {
   $dir = Join-Path $Base $name
   Get-Repo $(if ($Repos[$name]) { $Repos[$name] } else { $name }) $dir
   if (-not (Test-Path (Join-Path $dir '.git'))) { continue }
@@ -73,8 +84,11 @@ foreach ($name in $Uses.Keys) {
 }
 
 ''
-"Skills are in $Skills. Start a new Codex session to pick them up."
-$missing = @('android-use', 'chrome-use', 'mail-use', 'discord-use', 'chatgpt-use', 'ocs', 'paste-use', 'image-use') | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) }
+if ($Picked) { "Skills are in $Skills. Start a new Codex session to pick them up." }
+else { "No use picked yet. Name the ones you want: set USE_PICK (e.g. 'mail-use ocs') before the irm line; --all installs every use." }
+$Others = @($Uses.Keys | Where-Object { $Picked -notcontains $_ })
+if ($Others) { "Other uses you can add: $($Others -join ', ')" }
+$missing = @('android-use', 'chrome-use', 'mail-use', 'discord-use', 'chatgpt-use', 'ocs', 'paste-use', 'image-use') | Where-Object { ($Picked -contains $_) -and -not (Get-Command $_ -ErrorAction SilentlyContinue) }
 if ($missing) {
   "CLIs not installed yet: $($missing -join ', '). See each repo's README for the Windows install."
   # image-use has no PowerShell installer: the CLI is a single Python file at the root of its checkout.

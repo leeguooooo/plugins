@@ -21,17 +21,11 @@ run() {  # run <arch>: doctor.sh's stdout on a Mac with that arch
 }
 fail() { echo "FAIL: $1"; echo "$out"; exit 1; }
 
+# Nothing picked: no use is pushed on the user, so the check stays silent.
 out=$(run x86_64)
-echo "$out" | grep -q 'not installed:.* wechat-use' && fail "Intel: suggests wechat-use, whose installer is Apple Silicon only"
-echo "$out" | grep -qF 'leeguooooo/plugins/main/install-clis.sh | sh' || fail "no all-at-once install-clis.sh line"
-echo "$out" | grep -qF 'leeguooooo/discord-use/main/install.sh | sh' || fail "Intel: no discord-use installer (it has an Intel binary since v0.2.1)"
-echo "$out" | grep -q 'not installed:.* image-use' || fail "image-use not checked"
-echo "$out" | grep -qF 'leeguooooo/image-use/main/install.sh | sh' || fail "no image-use installer line"
-echo "$out" | grep -qF 'leeguooooo/open-cross-session/main/install.sh | sh' || fail "ocs not mapped to its repo"
-echo "$out" | grep -qF 'leeguooooo/session-flow/main/install.sh | sh' || fail "sflow not mapped to its repo"
-
+[ -z "$out" ] || fail "nothing installed, yet doctor.sh named CLIs to install"
 out=$(run arm64)
-echo "$out" | grep -q 'not installed:.* wechat-use' || fail "Apple Silicon: wechat-use not checked"
+[ -z "$out" ] || fail "Apple Silicon: nothing installed, yet doctor.sh named CLIs to install"
 
 # image-use's plugin installed, its CLI missing: name the one command that installs it.
 mkdir -p "$TMP/home/.claude/plugins"
@@ -39,8 +33,18 @@ echo '{"plugins":{"image-use@leeguooooo-plugins":[{"version":"1.0.0"}]}}' > "$TM
 out=$(run arm64)
 echo "$out" | grep -q 'plugins are installed but their CLIs are missing: image-use$' || fail "plugin-installed image-use not singled out"
 echo "$out" | grep -qF 'installer lines below' || fail "no fallback hint without use on PATH"
+echo "$out" | grep -qF 'leeguooooo/image-use/main/install.sh | sh' || fail "no image-use installer line"
+echo "$out" | grep -qF 'mail-use' && fail "named mail-use, which nobody installed"
+echo "$out" | grep -qF 'install-clis.sh' && fail "still offers to install every CLI"
 printf '#!/bin/sh\n' > "$TMP/bin/use"; chmod +x "$TMP/bin/use"
 out=$(run arm64)
 echo "$out" | grep -qF 'run: use install image-use' || fail "no use install command"
+
+# A skill picked through install-use-family.sh (a checkout under ~/.agents/use-family) counts too.
+mkdir -p "$TMP/home/.agents/use-family/ocs/.git" "$TMP/home/.agents/use-family/session-flow"
+out=$(run x86_64)
+echo "$out" | grep -q 'skills are installed but their CLIs are missing: ocs$' || fail "picked ocs skill not named"
+echo "$out" | grep -qF 'leeguooooo/open-cross-session/main/install.sh | sh' || fail "ocs not mapped to its repo"
+echo "$out" | grep -qF 'sflow' && fail "named sflow, which was not picked"
 
 echo "ok doctor.sh"

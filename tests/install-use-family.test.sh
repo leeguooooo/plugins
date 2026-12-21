@@ -66,10 +66,28 @@ for tool in sh mkdir ln readlink touch chmod rm cat dirname basename; do
   ln -s "$(command -v "$tool")" "$TMP/bin/$tool"
 done
 
-run() {  # run: the installer's stdout and exit status ($code), with only $TMP/bin on PATH
-  code=0; HOME="${TEST_HOME:-$TMP/home}" PATH="$TMP/bin" sh "$ROOT/install-use-family.sh" 2>&1 || code=$?
+run() {  # run: the installer's stdout and exit status ($code), with only $TMP/bin on PATH. Picks every use
+  # unless RUN_ARGS says otherwise (empty string: no arguments, the update-only re-run).
+  code=0; HOME="${TEST_HOME:-$TMP/home}" PATH="$TMP/bin" sh "$ROOT/install-use-family.sh" ${RUN_ARGS---all} 2>&1 || code=$?
 }
 fail() { echo "FAIL: $1"; echo "$out"; exit 1; }
+
+# Which uses get installed is the user's choice.
+out=$(TEST_HOME="$TMP/pick0" RUN_ARGS= run; echo "exit=$code")
+echo "$out" | grep -qF "exit=0" || fail "no-name run did not exit 0"
+echo "$out" | grep -qF "linked mail-use" && fail "no names, yet mail-use was installed"
+echo "$out" | grep -qF "No use picked yet" || fail "no names: no hint to pick"
+echo "$out" | grep -q '^Other uses you can add.* ocs' || fail "no names: ocs not listed as available"
+out=$(TEST_HOME="$TMP/pick1" RUN_ARGS="mail-use ocs" run; echo "exit=$code")
+echo "$out" | grep -qF "linked mail-use" || fail "picked mail-use not linked"
+echo "$out" | grep -qF "linked ocs" || fail "picked ocs not linked"
+echo "$out" | grep -qF "linked chrome-use" && fail "linked chrome-use, which was not picked"
+echo "$out" | grep -qF 'install-clis.sh | sh -s -- mail-use ocs' || fail "CLI hint does not name just the picked uses"
+out=$(TEST_HOME="$TMP/pick1" RUN_ARGS= run; echo "exit=$code")
+echo "$out" | grep -qF "linked chrome-use" && fail "re-run without names added chrome-use"
+[ -L "$TMP/pick1/.agents/skills/ocs" ] || fail "re-run without names dropped ocs"
+out=$(TEST_HOME="$TMP/pick2" RUN_ARGS="nope-use" run; echo "exit=$code")
+echo "$out" | grep -qF "exit=2" || fail "unknown use not refused"
 
 out=$(run; echo "exit=$code")
 echo "$out" | grep -qF "exit=0" || fail "fresh install did not exit 0"
