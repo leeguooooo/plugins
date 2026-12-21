@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "ocs",
-  "version": "0.9.47",
+  "version": "0.9.48",
   "license": "MIT",
   "platforms": [
     "darwin-arm64"
@@ -9,7 +9,7 @@
   "install": {
     "type": "github-tag",
     "repo": "leeguooooo/open-cross-session",
-    "tag": "v0.9.47"
+    "tag": "v0.9.48"
   },
   "skills": [
     "./skills/ocs"

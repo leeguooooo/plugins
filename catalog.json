@@ -4,7 +4,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "android-use",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "license": "PolyForm-Shield-1.0.0",
       "platforms": [
         "darwin-arm64",
@@ -15,7 +15,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/android-use",
-        "tag": "v0.6.0",
+        "tag": "v0.6.1",
         "bin": "android-use",
         "checksumSuffix": ".sha256"
       },
@@ -386,7 +386,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "motion-use",
-      "version": "0.32.0",
+      "version": "0.32.1",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -397,7 +397,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/motion-use",
-        "tag": "v0.32.0"
+        "tag": "v0.32.1"
       },
       "skills": [
         "./"
@@ -437,7 +437,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "ocs",
-      "version": "0.9.47",
+      "version": "0.9.48",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -445,7 +445,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/open-cross-session",
-        "tag": "v0.9.47"
+        "tag": "v0.9.48"
       },
       "skills": [
         "./skills/ocs"

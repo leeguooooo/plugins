@@ -114,12 +114,12 @@
     {
       "name": "android-use",
       "description": "Agent control of real Android devices: native Unicode input, screen reads, semantic waits and batch actions through CLI and MCP.",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/android-use.git",
-        "ref": "v0.6.0"
+        "ref": "v0.6.1"
       },
       "homepage": "https://github.com/leeguooooo/android-use",
       "strict": true,
@@ -151,12 +151,12 @@
     {
       "name": "motion-use",
       "description": "Directed local films for AI agents: authored shot plans, exact-time animation, Chinese/English and landscape/portrait outputs, default narration, audio timing and delivered-MP4 verification. HyperFrames CLI + agent skill; scene templates remain optional.",
-      "version": "0.32.0",
+      "version": "0.32.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/motion-use.git",
-        "ref": "v0.32.0"
+        "ref": "v0.32.1"
       },
       "homepage": "https://github.com/leeguooooo/motion-use",
       "dependencies": [
@@ -324,12 +324,12 @@
     {
       "name": "ocs",
       "description": "open-cross-session — AI coding agents talking to each other: Claude Code, Codex and Pi sessions on this machine, and on paired machines on the same LAN over a mutually authenticated, encrypted link. Message, wake, delegate, get notified when a peer goes idle. One static binary, no server.",
-      "version": "0.9.47",
+      "version": "0.9.48",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/open-cross-session.git",
-        "ref": "v0.9.47"
+        "ref": "v0.9.48"
       },
       "homepage": "https://github.com/leeguooooo/open-cross-session",
       "skills": [

@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "motion-use",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -12,7 +12,7 @@
   "install": {
     "type": "github-tag",
     "repo": "leeguooooo/motion-use",
-    "tag": "v0.32.0"
+    "tag": "v0.32.1"
   },
   "skills": [
     "./"
