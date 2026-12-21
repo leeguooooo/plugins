@@ -818,7 +818,14 @@ def busy():
     except RuntimeError: return True
 
 
+LOG_LOCK=__import__('threading').Lock()
+
+
 def write_log(text):
+    with LOG_LOCK: _write_log(text)  # skill pulls log from several threads; rotate and append one at a time
+
+
+def _write_log(text):
     text=redact(text)
     STATE.mkdir(parents=True,exist_ok=True)
     p=STATE/'upgrade.log'
@@ -1240,18 +1247,26 @@ def upgrade(args):
                 report['items'].append(dict(name=name,channel='cli',status='current',before=before,target=target));continue
             step(report,name,'cli',[exe,'upgrade'],before=before,after=(lambda e=exe:upgrade_probe(e)[0] or cli_version(e)) if name=='wechat-use' else (lambda e=exe:cli_version(e)),target=target)
         unmanaged=[]
-        for root in git_roots(names,unmanaged):
-            progress(report,tr('skill_progress',name=root.name))
+        def skill_pull(root):
+            # Each checkout is its own repository, so they are pulled side by side; rows keep their order.
+            local={'items':[]}
             code,dirty=run(['git','-C',root,'status','--porcelain'],timeout=15)
             if code or dirty.strip():
-                report['items'].append(dict(name=root.name,channel='skill',status='manual',reason='checkout is dirty or unreadable',path=str(root))); continue
+                return [dict(name=root.name,channel='skill',status='manual',reason='checkout is dirty or unreadable',path=str(root))]
             if args.check:
-                report['items'].append(dict(name=root.name,channel='skill',status='installed',path=str(root))); continue
+                return [dict(name=root.name,channel='skill',status='installed',path=str(root))]
             head=lambda:(lambda r:r[1].strip() if r[0]==0 and re.fullmatch(r'[0-9a-f]{7,40}',r[1].strip()) else None)(run(['git','-C',root,'rev-parse','--short','HEAD'],timeout=10))
             before=head()
-            row=step(report,root.name,'skill',['git','-C',root,'pull','--ff-only']);row['path']=str(root)
+            row=step(local,root.name,'skill',['git','-C',root,'pull','--ff-only']);row['path']=str(root)
             after=head() if row['status']=='completed' and before else None
             if after and after!=before: row.update(status='updated',before=before,after=after)
+            return local['items']
+        roots=list(git_roots(names,unmanaged))
+        if roots:
+            progress(report,tr('skill_progress',name=', '.join(r.name for r in roots[:3])+(' …' if len(roots)>3 else '')))
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=min(8,len(roots))) as pool:
+                for rows in pool.map(skill_pull,roots): report['items'].extend(rows)
         codex_upgrade(report,names,args.check,inventory)
         if not args.check:
             entries=[e for e in plugin_entries() if e['key'].split('@')[0] in plugin_names(names)]
@@ -1259,7 +1274,7 @@ def upgrade(args):
             if entries and not claude: report['items'].append(dict(name='claude',channel='plugin',status='manual',reason='Claude CLI not installed'))
             if claude:
                 markets=sorted({e['key'].split('@',1)[1] for e in entries if '@' in e['key']})
-                for market in markets: step(report,market,'marketplace',[claude,'plugin','marketplace','update',market])
+                refreshed={market for market in markets if step(report,market,'marketplace',[claude,'plugin','marketplace','update',market])['status']=='completed'}
                 for e in entries:
                     progress(report,tr('claude_progress',name=e['key'].split('@')[0]))
                     if automatic and not read(CONFIG).get('enabled'): break
@@ -1268,7 +1283,12 @@ def upgrade(args):
                         report['items'].append(dict(name=e['key'],channel='plugin',status='manual',reason='project directory unavailable')); continue
                     def after(entry=e):
                         return next((r.get('version') for r in plugin_entries() if r['key']==entry['key'] and r.get('scope','user')==entry.get('scope','user') and r.get('projectPath')==entry.get('projectPath')),None)
-                    step(report,e['key'],'plugin',[claude,'plugin','update',e['key'],'--scope',scope],cwd=cwd,before=e.get('version'),after=after,target=plugin_target(e['key']))
+                    target=plugin_target(e['key'])
+                    # The freshly refreshed catalog already names this version: claude plugin update would
+                    # only confirm it, at 2-7 s per plugin. Ask it only when something may change.
+                    if target and e.get('version')==target and e['key'].split('@',1)[-1] in refreshed:
+                        report['items'].append(dict(name=e['key'],channel='plugin',status='current',before=target,after=target,target=target)); continue
+                    step(report,e['key'],'plugin',[claude,'plugin','update',e['key'],'--scope',scope],cwd=cwd,before=e.get('version'),after=after,target=target)
         else:
             report['items'].extend(dict(name=e['key'],channel='plugin',status='installed',before=e.get('version')) for e in plugin_entries() if e['key'].split('@')[0] in plugin_names(names))
         progress(report,tr('verify'))

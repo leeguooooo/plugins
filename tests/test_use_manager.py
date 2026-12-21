@@ -146,6 +146,17 @@ class ManagerTests(unittest.TestCase):
             u.codex_upgrade(report,['use-family'],False)
         self.assertEqual(report['items'][-1]['status'],'updated')
 
+    def test_claude_update_runs_only_for_plugins_behind_the_catalog(self):
+        entries=[{'key':'mail-use@leeguooooo-plugins','version':'1.0.0','scope':'user'},{'key':'chrome-use@leeguooooo-plugins','version':'1.0.0','scope':'user'}]
+        calls=[]
+        def run(args,cwd=None,timeout=240):
+            calls.append([str(a) for a in args]);return 0,''
+        with patch.object(u,'plugin_entries',return_value=entries),patch.object(u,'plugin_target',side_effect=lambda k:'1.0.0' if k.startswith('mail-use') else '2.0.0'),patch.object(u.shutil,'which',side_effect=lambda n:'claude' if n=='claude' else None),patch.object(u,'installed_cli',return_value=None),patch.object(u,'git_roots',return_value=[]),patch.object(u,'codex_upgrade'),patch.object(u,'run',side_effect=run):
+            result,_=u.upgrade(self.args)
+        updates=[c[3] for c in calls if c[1:3]==['plugin','update']]
+        self.assertEqual(updates,['chrome-use@leeguooooo-plugins'])
+        self.assertEqual(next(i for i in result['items'] if i['name']=='mail-use@leeguooooo-plugins')['status'],'current')
+
     def test_commands_separate_manager_and_family_updates(self):
         report={'ok':True,'items':[]}
         for command,owner in [('update','manager_upgrade'),('upgrade','upgrade')]:
