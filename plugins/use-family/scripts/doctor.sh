@@ -1,6 +1,6 @@
 #!/bin/sh
-# use-family session-start check: name any missing *-use CLI and its one-line installer.
-# Silent when everything is installed, so the common case adds nothing to the context.
+# use-family session-start check: name a missing CLI of a use the user picked (its plugin or skill is
+# installed) and its one-line installer. Silent otherwise, so the common case adds nothing to the context.
 # Only names the installers; the agent asks the user before running them.
 PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 
@@ -32,7 +32,7 @@ fi
 plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
 ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-${0%/*}}
-wanted=""
+wanted=""; picked_skill=""
 if command -v python3 >/dev/null 2>&1; then
   installed=$(python3 "$ROOT/use.py" plugins 2>/dev/null) || installed=""
   for name in $missing; do
@@ -50,11 +50,18 @@ if [ -n "$wanted" ]; then
   fi
 fi
 
-echo "use-family: these CLIs are not installed:$missing"
-echo "Install them when a task needs one, after asking the user. All at once:"
-echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh"
-echo "Or one at a time:"
+# Uses nobody picked are not mentioned: which ones to install is the user's choice.
+# A skill checked out by install-use-family.sh counts as picked, like an installed plugin.
 for name in $missing; do
+  case " $wanted " in *" $name "*) continue ;; esac
+  [ -d "${USE_FAMILY_DIR:-$HOME/.agents/use-family}/$name/.git" ] && picked_skill="$picked_skill $name"
+done
+[ -z "$wanted$picked_skill" ] && exit 0
+if [ -n "$picked_skill" ]; then
+  echo "use-family: these skills are installed but their CLIs are missing:$picked_skill"
+  echo "Install one when a task needs it, after asking the user:"
+fi
+for name in $wanted $picked_skill; do
   repo=$name; [ "$name" = ocs ] && repo=open-cross-session; [ "$name" = sflow ] && repo=session-flow
   echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/$repo/main/install.sh | sh"
 done

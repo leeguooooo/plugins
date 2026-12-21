@@ -1,10 +1,12 @@
 #!/bin/sh
-# Install the *-use family as agent skills for Codex and any other agent that reads
-# ~/.agents/skills, then mirror them into Grok and Cursor when those are set up.
-# Claude Code users: /plugin install use-family@leeguooooo-plugins instead.
-#   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh
-# Re-run to update: every use is a git checkout under ~/.agents/use-family, linked into
-# ~/.agents/skills. CLIs are not installed here; missing ones are listed with their installer.
+# Install the *-use skills you pick for Codex and any other agent that reads ~/.agents/skills,
+# then mirror them into Grok and Cursor when those are set up.
+# Claude Code users: /plugin install <name>@leeguooooo-plugins instead.
+#   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh -s -- mail-use ocs
+#   ... | sh                 updates the ones you already picked (and the routing skill), adds nothing
+#   ... | sh -s -- --all     every use
+# Every use is a git checkout under ~/.agents/use-family, linked into ~/.agents/skills.
+# CLIs are not installed here; missing ones of the picked uses are listed with their installer.
 set -eu
 BASE="${USE_FAMILY_DIR:-$HOME/.agents/use-family}"
 SKILLS="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"
@@ -30,6 +32,21 @@ repo_of() {  # repo_of <name>: the GitHub repo a use lives in
 case "$(uname -s)" in Darwin|Linux) CLIS="$CLIS sflow" ;; esac
 # wechat-use's macOS installer stops with "Apple Silicon only" on Intel, so don't suggest it there.
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] && CLIS="$CLIS wechat-use"
+
+all_names=""
+for entry in $USES; do head=${entry%%:*}; all_names="$all_names ${head%%=*}"; done
+# Which uses to install is the user's choice: named ones, --all, or (no arguments) the ones
+# already checked out here, so a re-run updates without adding anything.
+picked=""
+if [ "$*" = --all ]; then picked=$all_names
+elif [ $# -gt 0 ]; then
+  for want in "$@"; do
+    case " $all_names " in *" $want "*) picked="$picked $want" ;; *) echo "error: unknown use: $want (one of:$all_names)" >&2; exit 2 ;; esac
+  done
+  for name in $all_names; do [ -d "$BASE/$name/.git" ] && case " $picked " in *" $name "*) ;; *) picked="$picked $name" ;; esac; done
+else
+  for name in $all_names; do [ -d "$BASE/$name/.git" ] && picked="$picked $name"; done
+fi
 
 failed=""
 fetch() {  # fetch <repo> <dir>; a failure is reported and recorded, never fixed by force
@@ -70,6 +87,7 @@ fetch plugins "$BASE/plugins"
 
 for entry in $USES; do
   head=${entry%%:*}; sub=${entry#*:}; name=${head%%=*}
+  case " $picked " in *" $name "*) ;; *) continue ;; esac
   fetch "$(repo_of "$name")" "$BASE/$name"
   [ -d "$BASE/$name/.git" ] || continue
   target="$BASE/$name"; [ "$sub" = . ] || target="$target/$sub"
@@ -102,13 +120,24 @@ if [ -f "$manager" ] && command -v python3 >/dev/null 2>&1; then
 fi
 
 missing=""
-for name in $CLIS; do command -v "$name" >/dev/null 2>&1 || missing="$missing $name"; done
+for name in $CLIS; do
+  case " $picked " in *" $name "*) command -v "$name" >/dev/null 2>&1 || missing="$missing $name" ;; esac
+done
+others=""
+for name in $all_names; do case " $picked " in *" $name "*) ;; *) others="$others $name" ;; esac; done
 echo
-echo "Skills are in $SKILLS. Start a new agent session to pick them up."
+if [ -z "$picked" ]; then
+  echo "No use picked yet. Name the ones you want:"
+  echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh -s -- mail-use ocs"
+  echo "  (--all installs every use)"
+else
+  echo "Skills are in $SKILLS. Start a new agent session to pick them up."
+fi
+[ -n "$others" ] && echo "Other uses you can add (sh -s -- <name>):$others"
 if [ -n "$missing" ]; then
   echo "CLIs not installed yet:$missing"
-  echo "Install them all at once:"
-  echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh"
+  echo "Install them:"
+  echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh -s --$missing"
   echo "Or one at a time:"
   for name in $missing; do
     echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/$(repo_of "$name")/main/install.sh | sh"

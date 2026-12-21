@@ -38,7 +38,13 @@ run() {  # run <arch> [args]: install-clis.sh's output; status in $rc
 fail() { echo "FAIL: $1"; echo "$out"; exit 1; }
 has() { [ -x "$TMP/home/.local/bin/$1" ]; }
 
+# No names: lists what is missing and installs nothing.
 fresh; run x86_64
+[ "$rc" = 0 ] || fail "no names: exit $rc"
+has ocs && fail "no names: installed ocs without being asked"
+echo "$out" | grep -q '^Not installed here:.* ocs' || fail "no names: ocs not listed"
+
+fresh; run x86_64 --all
 [ "$rc" = 0 ] || fail "Intel: exit $rc"
 for n in android-use chrome-use cookie-use mail-use discord-use bitwarden-use chatgpt-use memory-use ocs sflow image-use motion-use message-use paste-use thermo-use; do
   has "$n" || fail "Intel: $n not installed"
@@ -47,14 +53,14 @@ done
 has wechat-use && fail "Intel: ran wechat-use's Apple Silicon-only installer"
 echo "$out" | grep -q '^next: memory-use init' || fail "no memory-use init hint"
 
-run x86_64
+run x86_64 --all
 echo "$out" | grep -q '^installed:' && fail "re-run installed something again"
 echo "$out" | grep -q '^already installed:.* ocs' || fail "re-run: ocs not reported as already installed"
 
-fresh; run arm64
+fresh; run arm64 --all
 has wechat-use || fail "Apple Silicon: wechat-use not installed"
 
-fresh; FAIL_REPO=mail-use run arm64
+fresh; FAIL_REPO=mail-use run arm64 --all
 [ "$rc" != 0 ] || fail "a failed install still exited 0"
 echo "$out" | grep -q '^failed: mail-use' || fail "failure not reported"
 has ocs || fail "stopped after a failure instead of carrying on"

@@ -60,55 +60,60 @@ In Claude Code you rarely need the `curl` line: every `*-use` plugin depends on
 ships (offline, never a downgrade, never enables scheduling; `USE_NO_MANAGER=1` skips it).
 See [commands, Windows installation and scheduler behavior](docs/use-manager.md).
 
-## The *-use family in one install
+## Install the uses you want
+
+Pick the uses you need; nothing else gets installed. Every use below is its own plugin:
 
 ```
 /plugin marketplace add leeguooooo/plugins
-/plugin install use-family@leeguooooo-plugins
+/plugin install mail-use@leeguooooo-plugins
+/plugin install ocs@leeguooooo-plugins
 ```
 
-`use-family` installs every `*-use` plugin below as a dependency, adds a `use-family` skill that tells the agent which one to reach for and how they combine, and checks at session start for any missing CLI (it only names the installers; nothing runs without asking).
+Optionally add `use-family`: the routing skill that tells the agent which use to reach for and how they combine. It no longer pulls in every use; when a task needs one you don't have, the agent names it and asks you first. Each use brings the `use` manager with it.
 
-Then install every CLI this machine is missing in one go. It runs each use's own installer, skips the ones that don't run here (wechat-use on Intel Macs, for example) and the ones already installed, and lists the one-time setup some of them need:
+The CLIs install on first use, or in one go for the uses you name. It runs each one's own installer, skips the ones already installed and lists the one-time setup some of them need:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh
+curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh -s -- mail-use ocs
 ```
 
-`… | sh -s -- mail-use ocs` installs just those, including iphone-use and switch-use, which aren't in the default set because they need an iPhone or a homebrew Switch.
+Without names it only lists what is not installed. `--all` installs every CLI this machine can run (iphone-use and switch-use need an iPhone or a homebrew Switch and are installed only by name).
 
-**Codex and the ChatGPT desktop app.** Codex doesn't install plugin dependencies, so `use-family` there brings in the routing skill alone and every `*-use` has to be added by name. To add the whole family:
+The uses: chrome-use cookie-use mail-use message-use paste-use thermo-use wechat-use discord-use iphone-use android-use profile-use memory-use ocs sflow bitwarden-use chatgpt-use image-use motion-use switch-use.
+
+**Codex and the ChatGPT desktop app.** Add the ones you want by name:
 
 ```sh
 codex plugin marketplace add leeguooooo/plugins
-for plugin in use-family chrome-use cookie-use mail-use message-use paste-use thermo-use wechat-use discord-use iphone-use android-use profile-use memory-use ocs sflow bitwarden-use chatgpt-use image-use motion-use switch-use; do
+for plugin in use-family mail-use ocs; do
   codex plugin add "$plugin@leeguooooo-plugins" || break
 done
 ```
 
-The list is `use-family`'s `dependencies` in [plugins/use-family/.claude-plugin/plugin.json](plugins/use-family/.claude-plugin/plugin.json); drop the ones you don't want. This installs the plugins (skills) only. The CLIs still install themselves on first use, or all at once with `install-clis.sh` (above), and a few uses need a one-time setup of their own (for example `memory-use init`, adding a mailbox to `mail-use`).
+This installs the plugins (skills) only. The CLIs still install themselves on first use, or with `install-clis.sh` (above), and a few uses need a one-time setup of their own (for example `memory-use init`, adding a mailbox to `mail-use`).
 
 The marketplace also shows up in the ChatGPT desktop app's Plugins Directory. `codex plugin marketplace upgrade leeguooooo-plugins` refreshes it.
 
-**Any other agent that reads `~/.agents/skills`.** Use the installer. It clones every `*-use` into `~/.agents/use-family` and links each skill into `~/.agents/skills`; run it again to update.
+**Any other agent that reads `~/.agents/skills`.** Use the installer with the uses you want. It clones each into `~/.agents/use-family` and links its skill into `~/.agents/skills`; run it again without names to update the ones you picked (`--all` installs every use).
 
 **Grok CLI and Cursor.** The same installer also links the family into `~/.grok/skills` and `~/.cursor/skills` when those directories exist. Skills already there are left alone.
 
-`use doctor --json` reports missing CLIs and linked skills per host; `use bootstrap` links installed skills into every detected host. `USE_HOSTS=agents,grok` narrows either one.
+`use doctor --json` reports missing CLIs of the uses you installed (the rest are listed as `available`) and linked skills per host; `use bootstrap` links installed skills into every detected host. `USE_HOSTS=agents,grok` narrows either one.
 
 **Grok Bot, OpenAI dots and Meta Muse.** All three run on their own cloud Linux computer, so nothing installed here reaches them by default. Grok Bot's Mac app is only a client: its agent ran on a cloud x86_64 VM with none of these skills or CLIs. A dot uses the family on this machine after you allow access in the ChatGPT desktop app: it starts Codex tasks here, and Codex reads `~/.agents/skills`. Muse has no documented way to reach a local machine or load these skills yet. Vault, profile and memory data should stay out of either cloud computer.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh
+curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh -s -- mail-use ocs
 ```
 
 Windows (PowerShell; skips the macOS-only uses):
 
 ```powershell
-irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.ps1 | iex
+$env:USE_PICK = 'mail-use ocs'; irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.ps1 | iex
 ```
 
-A skill that already exists as a real folder is left alone and reported. Some uses (wechat-use, iphone-use) have installers that keep their skill folder in step with the CLI they install; leave those. A copy from `npx skills add` can be deleted so the installer links an updatable checkout instead. A link you made yourself (to your own checkout) is kept. The installer doesn't install CLIs; it lists the missing ones, and `install-clis.sh` (above) installs them all. memory-use also needs `memory-use init --repo <owner>/<notes>` once (`--create` for a new private notes repo).
+A skill that already exists as a real folder is left alone and reported. Some uses (wechat-use, iphone-use) have installers that keep their skill folder in step with the CLI they install; leave those. A copy from `npx skills add` can be deleted so the installer links an updatable checkout instead. A link you made yourself (to your own checkout) is kept. The installer doesn't install CLIs; it lists the missing ones of the uses you picked, with the `install-clis.sh` line for them. memory-use also needs `memory-use init --repo <owner>/<notes>` once (`--create` for a new private notes repo).
 
 **Upgrading.** Every CLI in the family has `<name> upgrade` (updates the CLI and its skill, `--check` to only look) and prints one line on stderr when a newer release exists, at most once a day; see [docs/upgrade.md](docs/upgrade.md). To upgrade everything at once:
 

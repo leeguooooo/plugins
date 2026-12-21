@@ -456,15 +456,26 @@ def skill_paths(name):
     return [BASE/name]+[HOME/HOSTS[h]['skills']/name for h in HOSTS]
 
 
+def picked_members():
+    # Which uses this machine has is the user's choice: a member counts once its CLI, plugin
+    # or skill is installed. The others are only listed as available, never reported missing.
+    try: plugins=set(plugin_versions())
+    except RuntimeError: plugins=set()
+    return [n for n in NAMES if installed_cli(n) or n in plugins or (BASE/n/'.git').is_dir() or any((HOME/HOSTS[h]['skills']/n/'SKILL.md').is_file() for h in HOSTS)]
+
+
 def doctor(names=None):
-    names=names or NAMES
+    picked=names is None
+    names=picked_members() if picked else names
     unknown=set(names)-set(NAMES)
     if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
     hosts=active_hosts()
     missing=[n for n in names if n not in NO_CLI and not installed_cli(n)]
     outdated=[i['name'] for i in read(STATE/'last-report.json').get('items',[]) if i.get('status')=='available' and i.get('name') in names]
     linked={h:[n for n in names if (HOME/HOSTS[h]['skills']/n/'SKILL.md').is_file()] for h in hosts}
-    return dict(ok=not missing,hosts=hosts,missing=missing,outdated=outdated,setup_required=[],skills=linked)
+    result=dict(ok=not missing,hosts=hosts,missing=missing,outdated=outdated,setup_required=[],skills=linked)
+    if picked: result['available']=[n for n in NAMES if n not in names]
+    return result
 
 
 def bootstrap():
@@ -1564,7 +1575,7 @@ def main(argv=None):
             else:
                 if args.names:raise RuntimeError('Family names belong to use update; use upgrade only upgrades use itself')
                 result,code=manager_upgrade(args)
-        elif args.command=='doctor': result=doctor(args.names or NAMES); code=0 if result['ok'] else 2
+        elif args.command=='doctor': result=doctor(args.names or None); code=0 if result['ok'] else 2
         elif args.command=='bootstrap': result=bootstrap(); code=0
         elif args.command=='plugins':
             result=plugin_versions()

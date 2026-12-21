@@ -35,7 +35,7 @@
     },
     {
       "name": "use-family",
-      "description": "The whole *-use family in one install: every *-use plugin below as a dependency, a routing skill that tells the agent which one to use and how they combine, and a session-start check for missing CLIs, and CLIs kept at their plugin's version.",
+      "description": "The *-use family's routing skill and the `use` manager. Install the uses you want by name; nothing else is installed for you. Adds a session-start note when a use you installed is missing its CLI, and keeps CLIs at their plugin's version.",
       "version": "0.21.1",
       "category": "productivity",
       "source": "./plugins/use-family",

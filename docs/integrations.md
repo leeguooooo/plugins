@@ -6,12 +6,12 @@ Each `*-use` is a CLI plus an agent skill (`SKILL.md`); some also serve MCP. A h
 ## Install on any host
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh
+curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use-family.sh | sh -s -- mail-use ocs   # the uses you want
 use bootstrap   # link installed skills into each detected host
-use doctor      # JSON: missing CLIs, outdated CLIs, skills per host
+use doctor      # JSON: missing CLIs of installed uses, outdated CLIs, skills per host
 ```
 
-`use doctor` exits 2 when a CLI is missing. Neither command needs `~/.claude`.
+`use doctor` exits 2 when a use you installed is missing its CLI; uses you did not install are listed as `available`, not missing. Neither command needs `~/.claude`.
 
 | Variable | Effect |
 |---|---|

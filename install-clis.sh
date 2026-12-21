@@ -1,9 +1,9 @@
 #!/bin/sh
-# Install every *-use CLI this machine is missing, each through its own install.sh, in one go.
-#   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh
+# Install the *-use CLIs you pick, each through its own install.sh.
 #   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh -s -- mail-use ocs
-# With names, installs just those (iphone-use and switch-use too, which need an iPhone or a homebrew
-# Switch and aren't in the default set).
+#   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh            # list, install nothing
+#   curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh -s -- --all  # every one this machine can run
+# Names may include iphone-use and switch-use, which need an iPhone or a homebrew Switch and aren't in --all.
 # Installed CLIs are left alone: `<name> upgrade`, or upgrade-use-family.sh, updates them.
 # The plugins / skills come from `/plugin install use-family@leeguooooo-plugins` or
 # install-use-family.sh; this only puts the CLIs on PATH. One failure doesn't stop the rest.
@@ -18,7 +18,20 @@ case "$os" in MINGW*|MSYS*|CYGWIN*) ;; *) names="$names motion-use sflow" ;; esa
 [ "$os" = Darwin ] && names="$names message-use paste-use thermo-use"
 # wechat-use's macOS installer stops with "Apple Silicon only" on Intel.
 [ "$os-$arch" = Darwin-arm64 ] && names="$names wechat-use"
-[ $# -gt 0 ] && names="$*"
+# Which uses to install is the user's choice: without names, only list them.
+if [ $# -eq 0 ]; then
+  available=""
+  for name in $names; do
+    case "$name" in profile-use) [ -f "${USE_FAMILY_DIR:-$HOME/.agents/use-family}/profile-use/SKILL.md" ] && continue ;; *) command -v "$name" >/dev/null 2>&1 && continue ;; esac
+    available="$available $name"
+  done
+  echo "Nothing installed: name the uses you want."
+  [ -n "$available" ] && echo "Not installed here:$available"
+  echo "  curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-clis.sh | sh -s -- mail-use ocs"
+  echo "  ... | sh -s -- --all   installs every one this machine can run"
+  exit 0
+fi
+[ "$*" = --all ] || names="$*"
 
 repo_of() { case "$1" in ocs) echo open-cross-session ;; sflow) echo session-flow ;; *) echo "$1" ;; esac; }
 installed() {  # installed <name>: already set up here
