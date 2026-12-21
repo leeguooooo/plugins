@@ -157,6 +157,19 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(updates,['chrome-use@leeguooooo-plugins'])
         self.assertEqual(next(i for i in result['items'] if i['name']=='mail-use@leeguooooo-plugins')['status'],'current')
 
+    def test_codex_reinstalls_plugins_left_behind_by_the_catalog_refresh(self):
+        plugin=dict(pluginId='use-family@leeguooooo-plugins',name='use-family',marketplaceName='leeguooooo-plugins',version='0.24.1',enabled=True,marketplaceSource={'sourceType':'git'})
+        installed={'v':'0.24.1'};calls=[]
+        def run(args,cwd=None,timeout=240):
+            calls.append([str(a) for a in args])
+            if args[1:3]==['plugin','add']:installed['v']='0.24.2'
+            return 0,'{}'
+        report={'items':[]}
+        with patch.object(u,'CODEX_READBACK_TRIES',4),patch.object(u.time,'sleep'),patch.object(u,'codex_entries',side_effect=lambda:[dict(plugin,version=installed['v'])]),patch.object(u,'codex_targets',return_value={'use-family@leeguooooo-plugins':'0.24.2'}),patch.object(u,'run',side_effect=run),patch.object(u.shutil,'which',return_value='codex'):
+            u.codex_upgrade(report,['use-family'],False)
+        self.assertIn(['codex','plugin','add','use-family@leeguooooo-plugins','--json'],calls)
+        self.assertEqual(report['items'][-1]['status'],'updated')
+
     def test_commands_separate_manager_and_family_updates(self):
         report={'ok':True,'items':[]}
         for command,owner in [('update','manager_upgrade'),('upgrade','upgrade')]:
