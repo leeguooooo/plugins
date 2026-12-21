@@ -31,7 +31,7 @@ ALIASES = {'thermo-use':['thermo-use','thermo'], 'bitwarden-use':['bitwarden-use
 REPOS = {'ocs':'open-cross-session','sflow':'session-flow'}
 NO_CLI = ['profile-use']
 # CLI-only tools by the same author that follow the upgrade convention but are not family members:
-# use update upgrades them when installed and never installs them; doctor and install ignore them.
+# use upgrade upgrades them when installed and never installs them; doctor and install ignore them.
 COMPANIONS = ['shikigami','lark-cli-ext']
 # Exit code when another process holds the lock: startup hooks treat it as nothing to do.
 LOCK_BUSY = 75
@@ -97,7 +97,7 @@ TEXT={
     'exit_code':(' (exit {code})','（退出码 {code}）'),
     'new_session':('Plugin updates take effect in a new session.','插件更新在新会话中生效。'),
     'full_details':('Full details:','完整明细：'),
-    'no_report':('No upgrade report yet; run use update first','尚无升级报告，请先运行 use update'),
+    'no_report':('No upgrade report yet; run use upgrade first','尚无升级报告，请先运行 use upgrade'),
     'fallback_reason':('Further inspection is required','需要进一步检查'),
     'failed_reason':('Command failed; see the private log','命令失败，详见私有日志'),
     'rate_group':('GitHub version checks are rate limited; {count} CLI upgrades deferred:','GitHub 版本检查被限流，暂缓 {count} 个 CLI 升级：'),
@@ -118,8 +118,10 @@ TEXT={
     'help_install_names':('family members whose CLI to install, e.g. image-use','要补装 CLI 的家族成员，例如 image-use'),
     'help_local':('install from this trusted checkout or plugin','从这个可信工作区或插件安装'),
     'help_auto_flag':('enable daily automatic upgrades after installation','安装后开启每日自动升级'),
-    'help_upgrade':('upgrade the use manager itself only','仅升级 use 管理器自身'),
-    'help_update':('update installed family CLIs, skills and plugins','更新已安装的家族 CLI、技能和插件'),
+    'help_upgrade':('upgrade installed family CLIs, skills and plugins','升级已安装的家族 CLI、技能和插件'),
+    'help_update':('update the use manager itself only','仅更新 use 管理器自身'),
+    'renamed_names':('use update NAME is now use upgrade NAME; running that','use update 工具名 已改为 use upgrade 工具名，这次照旧执行'),
+    'hint_upgrade':('Upgrade installed tools: use upgrade','升级已装的工具：use upgrade'),
     'help_names':('optional family members; default: all installed members','可选的成员名称，默认处理所有已安装成员'),
     'help_check':('check versions without running upgrades','仅检查版本，不执行升级'),
     'help_json':('write stable machine-readable JSON','输出字段稳定的机器可读 JSON'),
@@ -160,10 +162,9 @@ class Parser(argparse.ArgumentParser):
 def human_error(message):
     if UI_LANG=='en':return message
     translations={
-        'No upgrade report yet; run use update first':tr('no_report'),
-        'No manager upgrade report yet; run use upgrade first':'尚无管理器升级报告，请先运行 use upgrade',
-        'Run the installed use command to upgrade the manager; source checkouts are preserved':'请通过已安装的 use 命令升级管理器；源码工作区保持不变',
-        'Family names belong to use update; use upgrade only upgrades use itself':'家族工具名称请交给 use update；use upgrade 仅升级 use 自身',
+        'No upgrade report yet; run use upgrade first':tr('no_report'),
+        'No manager update report yet; run use update first':'尚无管理器更新报告，请先运行 use update',
+        'Run the installed use command to update the manager; source checkouts are preserved':'请通过已安装的 use 命令更新管理器；源码工作区保持不变',
         'Installed use version could not be verified':'无法确认 use 的实际安装版本',
         'No stable use manager release found':'未找到稳定版管理器发布包',
         'Use archive checksum mismatch; nothing installed':'发布包校验失败，未安装任何内容',
@@ -266,7 +267,7 @@ def _install_bytes(content,expected):
 
 def self_upgrade(report,check):
     if SCRIPT != INSTALL/'use.py':
-        raise RuntimeError('Run the installed use command to upgrade the manager; source checkouts are preserved')
+        raise RuntimeError('Run the installed use command to update the manager; source checkouts are preserved')
     try:
         latest,data=release()
         if check: status='available' if tuple(map(int,latest.split('.')))>tuple(map(int,VERSION.split('.'))) else 'current'
@@ -913,7 +914,7 @@ def expected_cli(exe):
 
 # Results of each installed CLI's --help and upgrade --check, gathered side by side before the
 # per-tool loop: every check is its own network round trip, and one after another they took most
-# of a use update. Upgrades themselves still run one at a time.
+# of a use upgrade. Upgrades themselves still run one at a time.
 PREFETCH={}
 
 
@@ -1353,7 +1354,7 @@ def next_step(item):
 
 def load_report(manager=False):
     report=read(STATE/('last-manager-report.json' if manager else 'last-report.json'))
-    if not report:raise RuntimeError('No manager upgrade report yet; run use upgrade first' if manager else 'No upgrade report yet; run use update first')
+    if not report:raise RuntimeError('No manager update report yet; run use update first' if manager else 'No upgrade report yet; run use upgrade first')
     # Older reports omitted failure reasons. Recover only a matching log entry
     # from this report's time interval, never echoing raw owner output.
     missing=[i for i in report.get('items',[]) if i['status']=='failed' and not i.get('reason')]
@@ -1447,7 +1448,7 @@ def print_report(report,verbose=False):
         print('    '+paint(sep.join(names),'dim'))
     if problems or manuals:
         manager=report.get('scope')=='manager'
-        command=('use upgrade' if manager else 'use update')+' --check --verbose' if report.get('check') else 'use report'+(' --manager' if manager else '')+' --verbose'
+        command=('use update' if manager else 'use upgrade')+' --check --verbose' if report.get('check') else 'use report'+(' --manager' if manager else '')+' --verbose'
         print('\n'+paint(tr('details',command=command,path=home_path(STATE/'upgrade.log')),'dim'))
     if not report.get('check') and any(i['status']=='updated' and i.get('channel') in ('plugin','codex-plugin') for i in items):
         print(paint(tr('new_session'),'dim'))
@@ -1471,14 +1472,14 @@ def schedule(kind,enable):
     values=dict(USE_MANAGER_STATE=str(STATE),USE_MANAGER_HOME=str(INSTALL),USE_MANAGER_BIN=str(BIN),USE_FAMILY_DIR=str(BASE),PATH=os.environ.get('PATH',''))
     for key in ['USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE']+[n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+['use-family']]:
         if os.environ.get(key): values[key]='1'
-    command=([str(BIN/'use')] if kind in ('Darwin','Linux') else [sys.executable,str(SCRIPT)])+['update','--automatic','--json','--context',str(context)]
+    command=([str(BIN/'use')] if kind in ('Darwin','Linux') else [sys.executable,str(SCRIPT)])+['upgrade','--automatic','--json','--context',str(context)]
     if kind=='Darwin':
         import plistlib
         p=HOME/'Library/LaunchAgents'/f'{label}.plist'
         if enable:
             loaded,_=run(['launchctl','print',f'gui/{os.getuid()}/{label}'],timeout=10)
             old=plistlib.loads(p.read_bytes()).get('ProgramArguments') if p.exists() else None
-            legacy=command.copy();legacy[1]='upgrade'
+            legacy=command.copy();legacy[1]='update'  # jobs written by 0.17-0.23
             if loaded==0 and old not in (command,legacy): raise RuntimeError('Registered scheduler belongs to another installation; disable it there before changing paths')
             save(context,values)
             p.parent.mkdir(parents=True,exist_ok=True)
@@ -1565,9 +1566,9 @@ def main(argv=None):
         cmd=commands.add_parser(action,help='Remove pin (NAME)' if action=='unpin' else 'Replace managed pin (NAME@X.Y.Z)')
         cmd.add_argument('name')
         cmd.add_argument('--json',action='store_true')
-    up=commands.add_parser('upgrade' ,help=tr('help_upgrade'),description=tr('help_upgrade'))
-    family=commands.add_parser('update',help=tr('help_update'),description=tr('help_update'))
-    for command in (up,family):
+    family=commands.add_parser('upgrade',help=tr('help_upgrade'),description=tr('help_upgrade'))
+    up=commands.add_parser('update',help=tr('help_update'),description=tr('help_update'))
+    for command in (family,up):
         command.add_argument('names',nargs='*',help=tr('help_names') if command is family else argparse.SUPPRESS)
         command.add_argument('--check',action='store_true',help=tr('help_check'));command.add_argument('--json',action='store_true',help=tr('help_json'))
         command.add_argument('--automatic',action='store_true',help=argparse.SUPPRESS);command.add_argument('--context',help=argparse.SUPPRESS)
@@ -1609,12 +1610,15 @@ def main(argv=None):
                 result['auto']=json.loads(text)
         elif args.command in ('upgrade','update'):
             if args.automatic and args.check: raise RuntimeError('--automatic cannot be combined with --check')
-            # Old installed schedulers used upgrade --automatic. Keep their
-            # family-update contract while all newly written jobs use update.
-            if args.command=='update' or args.automatic:result,code=upgrade(args)
+            # Like brew/apt: update refreshes use itself, upgrade the installed tools. Scheduled
+            # jobs from every release (upgrade --automatic, then update --automatic) mean the tools.
+            # use update NAME was the tools command in 0.17-0.23, so it still runs it, with a note.
+            if args.command=='update' and args.names and not args.automatic:
+                print(paint(tr('renamed_names'),'dim'),file=sys.stderr)
+            if args.command=='upgrade' or args.automatic or args.names:result,code=upgrade(args)
             else:
-                if args.names:raise RuntimeError('Family names belong to use update; use upgrade only upgrades use itself')
                 result,code=manager_upgrade(args)
+                if not args.json:args.hint_upgrade=True
         elif args.command=='doctor': result=doctor(args.names or None); code=0 if result['ok'] else 2
         elif args.command=='bootstrap': result=bootstrap(); code=0
         elif args.command=='plugins':
@@ -1625,7 +1629,7 @@ def main(argv=None):
             code=0
         elif args.command=='report':
             result=read(STATE/('last-manager-report.json' if args.manager else 'last-report.json')) if args.json else load_report(args.manager)
-            if not result:raise RuntimeError('No manager upgrade report yet; run use upgrade first' if args.manager else 'No upgrade report yet; run use update first')
+            if not result:raise RuntimeError('No manager update report yet; run use update first' if args.manager else 'No upgrade report yet; run use upgrade first')
             code=0 if result.get('ok') else 2
         elif args.command=='auto':
             if args.hours<1: raise RuntimeError('--hours must be at least 1')
@@ -1636,6 +1640,7 @@ def main(argv=None):
             print(json.dumps(result,ensure_ascii=False,indent=2))
         elif args.command in ('upgrade','update','report'):
             print_report(result,args.verbose)
+            if getattr(args,'hint_upgrade',False):print(paint(tr('hint_upgrade'),'dim'))
         else: print(json.dumps(result,ensure_ascii=False))
         return code
     except LockBusy as e:
