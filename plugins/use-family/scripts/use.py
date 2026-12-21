@@ -404,6 +404,13 @@ def run(argv,cwd=None,timeout=240):
             output,_=process.communicate(timeout=timeout)
             if job: job.close(success=True)
             return process.returncode,redact(output)
+        except KeyboardInterrupt:
+            # The child runs in its own session, so Ctrl-C does not reach it; stop it before leaving.
+            if job: job.terminate()
+            else:
+                import signal
+                signal_group(process.pid,signal.SIGTERM)
+            raise
         except subprocess.TimeoutExpired:
             if job: job.terminate()
             else:
@@ -597,6 +604,9 @@ def codex_targets(market):
     return {}
 
 
+CODEX_READBACK_TRIES=4
+
+
 def codex_upgrade(report,names,check,inventory=None):
     try:
         if isinstance(inventory,Exception): raise inventory
@@ -627,9 +637,14 @@ def codex_upgrade(report,names,check,inventory=None):
             report['items'].append(dict(name=market,channel='codex-plugin',status='manual',reason='local/managed marketplace is owned by its host; no Git upgrade path')); continue
         code,text=run([shutil.which('codex'),'plugin','marketplace','upgrade',market,'--json'])
         write_log('\nCodex marketplace '+str(market)+'\n'+text)
-        try: observed={p['pluginId']:p for p in codex_entries() if p['marketplaceName']==market}
-        except (ValueError,RuntimeError): observed={}
         targets=codex_targets(market)
+        # Codex can list the old version for a few seconds after an upgrade that did land; read again before failing.
+        for attempt in range(CODEX_READBACK_TRIES):
+            try: observed={p['pluginId']:p for p in codex_entries() if p['marketplaceName']==market}
+            except (ValueError,RuntimeError): observed={}
+            behind=[p for p in chosen if version(targets.get(p['pluginId'])) and version(observed.get(p['pluginId'],{}).get('version')) and tuple(map(int,version(observed[p['pluginId']]['version']).split('.')))<tuple(map(int,version(targets[p['pluginId']]).split('.')))]
+            if code or not behind or attempt==CODEX_READBACK_TRIES-1: break
+            time.sleep(3)
         installed_set={p['pluginId'] for p in group}
         for p in chosen:
             after=observed.get(p['pluginId'],{})
@@ -843,7 +858,10 @@ def failure_reason(code,text,channel):
     if channel=='skill' and re.search(r'fast.forward|diverging branches|divergent branches',text,re.I):
         return 'Git history diverged; local checkout preserved'
     if re.search(r'rate.limit|rate_limit',text,re.I): return 'GitHub API rate limit reached; CLI upgrade deferred'
-    if re.search(r'403',text,re.I): return 'remote access denied (HTTP 403)'
+    # A tool that refuses to upgrade while it has work in progress (sflow's blocked runs) is not a remote error.
+    if re.search(r'upgrade blocked',text,re.I): return 'the tool refused to upgrade while it has work in progress'
+    # Not inside run IDs or hashes: sflow's run UUIDs contain "403".
+    if re.search(r'(?<![\w-])403(?![\w-])',text): return 'remote access denied (HTTP 403)'
     if re.search(r'authentication failed|permission denied|could not read.*[Uu]sername',text,re.I): return 'repository authentication required'
     return 'owner command failed; see private upgrade log'
 
@@ -863,6 +881,8 @@ def step(report,name,channel,argv,cwd=None,before=None,after=None,target=None):
         else: status='unverified'
     row=dict(name=name,channel=channel,status=status,exitCode=code,before=before,after=observed,target=target)
     if status=='failed': row['reason']=failure_reason(code,text,channel) if code else 'installed version did not reach the expected target'
+    # A checkout with its own commits (a dev worktree on a feature branch) is the user's work, not a failed update.
+    if row.get('reason')=='Git history diverged; local checkout preserved': row['status']='manual'
     report['items'].append(row)
     return row
 
@@ -1294,6 +1314,7 @@ def human_reason(item):
         'command timed out; inspect before retrying':'命令超时，请检查工具状态后再重试',
         'remote access denied or rate limited':'远端拒绝访问或触发限流，请稍后重试',
         'remote access denied (HTTP 403)':'远端拒绝访问（HTTP 403），请检查访问权限或服务限制',
+        'the tool refused to upgrade while it has work in progress':'工具有进行中的任务，拒绝现在升级；任务结束后再试',
         'repository authentication required':'仓库需要认证，请先检查 Git 登录',
         'installed version did not reach the expected target':'实际安装版本未达到目标版本',
         'local copy differs from known owner baseline; preserved':'技能副本与已知原版不同，已保留',
@@ -1650,4 +1671,8 @@ def main(argv=None):
         progress({'json':args.json})
         print(json.dumps(dict(ok=False,error=str(e)),ensure_ascii=False) if args.json else tr('error',message=human_error(str(e))),file=sys.stdout if args.json else sys.stderr); return 2
 
-if __name__=='__main__': sys.exit(main())
+if __name__=='__main__':
+    try: sys.exit(main())
+    except KeyboardInterrupt:
+        # Ctrl-C: no traceback. run() has already stopped the child it was waiting on.
+        print('\n'+('已中断' if UI_LANG=='zh' else 'Interrupted'),file=sys.stderr); sys.exit(130)
