@@ -128,15 +128,17 @@ class ManagerTests(unittest.TestCase):
 
     def test_commands_separate_manager_and_family_updates(self):
         report={'ok':True,'items':[]}
-        for command,owner in [('upgrade','manager_upgrade'),('update','upgrade')]:
+        for command,owner in [('update','manager_upgrade'),('upgrade','upgrade')]:
             with patch.object(u,'manager_upgrade',return_value=(report,0)) as manager,patch.object(u,'upgrade',return_value=(report,0)) as family,contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(u.main([command,'--check','--json']),0)
             selected=manager if owner=='manager_upgrade' else family
             other=family if owner=='manager_upgrade' else manager
             selected.assert_called_once();other.assert_not_called()
-        with patch.object(u,'manager_upgrade') as manager,patch.object(u,'upgrade') as family,contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(u.main(['upgrade','chrome-use','--json']),2)
-        manager.assert_not_called();family.assert_not_called()
+        # use update NAME was the tools command in 0.17-0.23: it still runs the tools upgrade.
+        with patch.object(u,'manager_upgrade') as manager,patch.object(u,'upgrade',return_value=(report,0)) as family,contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(u.main(['update','chrome-use','--json']),0)
+        manager.assert_not_called();family.assert_called_once()
+        self.assertIn('use upgrade',err.getvalue())
 
     def test_self_upgrade_reads_back_version_without_family_inventory(self):
         u.install_bytes(SOURCE.read_bytes(),u.VERSION)
@@ -184,10 +186,10 @@ class ManagerTests(unittest.TestCase):
     def test_compatibility_wrapper_uses_family_command_for_old_and_new_managers(self):
         u.BIN.mkdir()
         fake=u.BIN/'use'
-        fake.write_text('#!'+sys.executable+'\nimport os,sys,json\nif sys.argv[1:]==["update","--help"]:sys.exit(0 if os.environ["FAKE_NEW"]=="1" else 2)\nprint(json.dumps(sys.argv[1:]))\n')
+        fake.write_text('#!'+sys.executable+'\nimport os,sys,json\ngen=os.environ["FAKE_GEN"]\nif sys.argv[1:]==["update","--help"]:sys.exit(2 if gen=="old" else 0)\nif sys.argv[1:]==["upgrade","--help"]:print("usage: use upgrade [names ...]" if gen in ("old","new") else "usage: use upgrade [--check]");sys.exit(0)\nprint(json.dumps(sys.argv[1:]))\n')
         fake.chmod(0o755)
-        for new,verb in [('0','upgrade'),('1','update')]:
-            env={**os.environ,'HOME':str(u.HOME),'PATH':str(u.BIN)+os.pathsep+os.environ['PATH'],'FAKE_NEW':new}
+        for gen,verb in [('old','upgrade'),('split','update'),('new','upgrade')]:
+            env={**os.environ,'HOME':str(u.HOME),'PATH':str(u.BIN)+os.pathsep+os.environ['PATH'],'FAKE_GEN':gen}
             result=subprocess.check_output(['sh',str(REPO/'upgrade-use-family.sh'),'--check','chrome-use'],env=env,text=True)
             self.assertEqual(json.loads(result),[verb,'--check','chrome-use'])
 
@@ -521,17 +523,17 @@ class ManagerTests(unittest.TestCase):
         import plistlib
         data=plistlib.loads((u.HOME/'Library/LaunchAgents/com.leeguooooo.use-upgrade.plist').read_bytes())
         self.assertEqual(data['ProgramArguments'][0],str(launcher))
-        self.assertEqual(data['ProgramArguments'][1],'update')
+        self.assertEqual(data['ProgramArguments'][1],'upgrade')
         self.assertEqual(data['StartInterval'],3600)
 
     def test_mac_scheduler_migrates_legacy_verb_without_restarting_loaded_job(self):
         import plistlib
         launcher=u.BIN/'use';u.BIN.mkdir();launcher.write_text(u.MARKER)
         p=u.HOME/'Library/LaunchAgents/com.leeguooooo.use-upgrade.plist';p.parent.mkdir(parents=True)
-        old=[str(launcher),'upgrade','--automatic','--json','--context',str(u.STATE/'scheduler-context.json')]
+        old=[str(launcher),'update','--automatic','--json','--context',str(u.STATE/'scheduler-context.json')]
         p.write_bytes(plistlib.dumps({'ProgramArguments':old}))
         with patch.object(u,'run',return_value=(0,'')) as run,patch.object(u.os,'getuid',return_value=501,create=True):u.schedule('Darwin',True)
-        self.assertEqual(plistlib.loads(p.read_bytes())['ProgramArguments'][1],'update')
+        self.assertEqual(plistlib.loads(p.read_bytes())['ProgramArguments'][1],'upgrade')
         self.assertFalse(any(c.args[0][1] in ('bootstrap','bootout') for c in run.call_args_list))
 
 

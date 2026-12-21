@@ -44,7 +44,7 @@
     },
     {
       "name": "use-manager",
-      "description": "The `use` command: `use upgrade` upgrades the manager itself; `use update` updates installed family CLIs, skills and plugins. Every *-use plugin depends on it. `use install <name>` installs a missing CLI on request; scheduling only with `use auto enable`.",
+      "description": "The `use` command: `use update` updates the manager itself; `use upgrade` upgrades installed family CLIs, skills and plugins (like brew/apt). Every *-use plugin depends on it. `use install <name>` installs a missing CLI on request; scheduling only with `use auto enable`.",
       "version": "0.23.1",
       "category": "productivity",
       "source": "./plugins/use-manager",

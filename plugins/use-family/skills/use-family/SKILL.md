@@ -69,12 +69,12 @@ On the old computer, `memory-use migrate` first. On the new one:
 
 ## Upgrade
 
-Use `use upgrade` to upgrade only the `use` manager itself;
-`use upgrade --check` checks only its release. Use `use update` for all installed
-family CLIs, skills and Claude/Codex plugins;
-`use update --check` checks CLI availability and inventories the other channels.
+Use `use update` to update only the `use` manager itself;
+`use update --check` checks only its release. Use `use upgrade` for all installed
+family CLIs, skills and Claude/Codex plugins (brew/apt naming; 0.17 to 0.23 had the two swapped);
+`use upgrade --check` checks CLI availability and inventories the other channels.
 `use status --json` shows installed versions and the last recorded result. Missing
-family tools are not installed by `use update`; `use install <name>` installs one through
+family tools are not installed by `use upgrade`; `use install <name>` installs one through
 its owner installer after the user agrees. Failures, pending app updates and preserved dirty
 skills remain visible. No zero-exit wrapper is accepted instead of version readback.
 Default output groups updates and attention items by tool; `use report` reads the last

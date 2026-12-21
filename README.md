@@ -45,8 +45,8 @@ Agent-native CLIs that let coding agents drive real, logged-in surfaces — a br
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use.sh | sh
-use upgrade               # the use manager itself
-use update                # installed family tools
+use update                # the use manager itself
+use upgrade               # installed family tools
 use install image-use     # a missing member CLI, on request
 use auto enable           # optional: daily background upgrades, without an agent session
 use auto status --json
@@ -129,7 +129,7 @@ ChatGPT on the web and mobile can't use these: the uses drive your own browser, 
 
 ### [use-manager](https://github.com/leeguooooo/plugins/tree/main/plugins/use-manager)
 
-The `use` command: `use upgrade` upgrades the manager itself; `use update` updates installed family CLIs, skills and plugins. Every *-use plugin depends on it. `use install <name>` installs a missing CLI on request; scheduling only with `use auto enable`.
+The `use` command: `use update` updates the manager itself; `use upgrade` upgrades installed family CLIs, skills and plugins (like brew/apt). Every *-use plugin depends on it. `use install <name>` installs a missing CLI on request; scheduling only with `use auto enable`.
 
 **Claude Code:** `/plugin install use-manager@leeguooooo-plugins`
 

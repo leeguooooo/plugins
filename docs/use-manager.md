@@ -1,13 +1,13 @@
-# Upgrade use itself and update the installed use family
+# Update use itself and upgrade the installed use family
 
 Install the self-contained Python 3.9+ manager from a checksum-verified GitHub Release:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use.sh | sh
-use upgrade              # upgrade only the use manager
-use upgrade --check      # check only the manager release
-use update               # update installed family tools
-use update --check
+use update               # update only the use manager
+use update --check       # check only the manager release
+use upgrade              # upgrade installed family tools
+use upgrade --check
 use install image-use     # install a missing member CLI (ask the user first)
 use install chatgpt-use@0.1.1 --json
 use doctor chatgpt-use --json
@@ -16,18 +16,22 @@ use report --verbose      # all channels, failures and preserved paths
 use status --json
 ```
 
-`use update` updates only installed family CLIs, clean Git skill checkouts and installed
+The commands follow brew/apt: `update` refreshes the manager, `upgrade` upgrades what it manages.
+(0.17 to 0.23 had them the other way round; see below.)
+
+`use upgrade` upgrades only installed family CLIs, clean Git skill checkouts and installed
 Claude/Codex family plugins. It also upgrades `shikigami` and `lark-cli-ext` when they are installed:
 CLI-only tools that follow the same `upgrade` convention but are not family members, so
-`use doctor`, `use install` and the installers never list or install them. `use upgrade` separately upgrades the manager itself. It does not bulk-install
+`use doctor`, `use install` and the installers never list or install them. `use update` separately updates the manager itself. `use upgrade` does not bulk-install
 missing family members. Each CLI keeps ownership of its installer, app and skill refresh.
-`use update motion-use chrome-use` selects a subset. Unknown names are refused.
-`use upgrade` does not accept family names and never inventories or updates their CLIs,
-skills or plugins. Self-update results are kept in `last-manager-report.json` (`use report --manager`); `use report`
-continues to show the last family update.
+`use upgrade motion-use chrome-use` selects a subset. Unknown names are refused.
+Plain `use update` never inventories or upgrades family CLIs, skills or plugins; it ends with a
+hint to run `use upgrade`. `use update NAME…` was the family command in 0.17 to 0.23, so it still
+runs `use upgrade NAME…` and says so on stderr. Self-update results are kept in `last-manager-report.json` (`use report --manager`); `use report`
+continues to show the last family upgrade.
 
-New scheduled jobs run `use update --automatic`. Jobs installed before this split still
-use `use upgrade --automatic`; that internal form retains its family-update meaning,
+New scheduled jobs run `use upgrade --automatic`. Jobs written by 0.17 to 0.23 run
+`use update --automatic`; with `--automatic` both verbs mean the family upgrade,
 including the existing consent, interval and opt-out checks. Refreshing an already enabled
 macOS schedule rewrites its file without restarting the loaded job. Scheduling stays opt-in.
 
@@ -74,8 +78,8 @@ Anything else differing is preserved and reported.
 ### English and Chinese
 
 ```sh
-use --lang en update
-use update --lang zh
+use --lang en upgrade
+use upgrade --lang zh
 use --lang en report --verbose
 USE_LANG=zh use report
 ```
@@ -107,7 +111,7 @@ On Windows, install Python 3.9+ first, then run in PowerShell:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/leeguooooo/plugins/main/install-use.ps1)))
-use update
+use upgrade
 ```
 
 The installer creates `~/.local/bin/use` (`use.cmd` with CRLF on Windows). Add that directory
@@ -170,7 +174,7 @@ attention items; the worker never accepts a newly displayed marketplace command 
 One ordinary failure does not stop the remaining members. A process lock prevents two
 manager runs from upgrading concurrently; the OS releases it after a crash, without PID
 killing or stale-lock deletion. Each child command is bounded, and automatic attempts are
-throttled even after failure. Use a manual `use update` after resolving an attention item.
+throttled even after failure. Use a manual `use upgrade` after resolving an attention item.
 
 `--check` checks CLI update availability and inventories the other installed channels; it
 never runs their upgrade operations. It does not claim to have fetched fresh plugin/skill

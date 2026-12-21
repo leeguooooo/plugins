@@ -18,7 +18,7 @@ use doctor      # JSON: missing CLIs of installed uses, outdated CLIs, skills pe
 | `USE_HOSTS` | `auto` (default) scans existing host folders; or a list such as `agents,grok`. Known hosts: `claude`, `codex`, `agents`, `grok`, `cursor` |
 | `GROK_SKILLS_DIR` | Overrides the Grok skills folder |
 | `USE_PLUGIN_ROOT` | Plugin root for the bundled scripts when the host has no `CLAUDE_PLUGIN_ROOT` |
-| `USE_NO_AUTOUPDATE` | Stops `use`'s scheduled updates and use-family's session-start CLI sync. Explicit `use update` still runs. Member CLIs' own update checks use `<NAME>_NO_UPDATE_CHECK` for now |
+| `USE_NO_AUTOUPDATE` | Stops `use`'s scheduled updates and use-family's session-start CLI sync. Explicit `use upgrade` still runs. Member CLIs' own update checks use `<NAME>_NO_UPDATE_CHECK` for now |
 
 ## Hosts
 
