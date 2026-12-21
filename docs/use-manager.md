@@ -17,7 +17,9 @@ use status --json
 ```
 
 `use update` updates only installed family CLIs, clean Git skill checkouts and installed
-Claude/Codex family plugins. `use upgrade` separately upgrades the manager itself. It does not bulk-install
+Claude/Codex family plugins. It also upgrades `shikigami` and `lark-cli-ext` when they are installed:
+CLI-only tools that follow the same `upgrade` convention but are not family members, so
+`use doctor`, `use install` and the installers never list or install them. `use upgrade` separately upgrades the manager itself. It does not bulk-install
 missing family members. Each CLI keeps ownership of its installer, app and skill refresh.
 `use update motion-use chrome-use` selects a subset. Unknown names are refused.
 `use upgrade` does not accept family names and never inventories or updates their CLIs,

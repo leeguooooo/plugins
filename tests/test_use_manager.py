@@ -45,6 +45,14 @@ class ManagerTests(unittest.TestCase):
         self.assertNotIn('chrome-use',result['missing'])
         self.assertIn('chrome-use',result['available'])
         self.assertNotIn('ocs',result['available'])
+    def test_companions_are_updated_but_never_family_members(self):
+        self.assertEqual(u.COMPANIONS,['shikigami','lark-cli-ext'])
+        for name in u.COMPANIONS: self.assertNotIn(name,u.NAMES)
+        e=u.env()
+        self.assertEqual(e['SHIKIGAMI_NO_UPDATE_CHECK'],'1'); self.assertEqual(e['LARK_CLI_EXT_NO_UPDATE_CHECK'],'1')
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'HOME',Path(tmp)), patch.object(u,'BASE',Path(tmp)/'fam'), patch.object(u,'installed_cli',lambda n:'/x/'+n if n=='shikigami' else None):
+            result=u.doctor()
+        self.assertNotIn('shikigami',result['available']+result['missing'])
     def test_unknown_host_is_refused(self):
         with patch.dict(os.environ,{'USE_HOSTS':'nope'}), self.assertRaises(RuntimeError): u.active_hosts()
     def test_plugin_versions_picks_newest_family_entry(self):
