@@ -1,6 +1,6 @@
 {
   "name": "use-family",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "description": "The *-use family's routing skill: tells the agent which use to reach for and how they combine, plus the `use` manager (via use-manager), a session-start note when a use you installed is missing its CLI, and one that upgrades a CLI older than its plugin. Pick the uses you want and install each by name (/plugin install mail-use@leeguooooo-plugins); nothing else is installed for you.",
   "author": {
     "name": "leeguooooo"
