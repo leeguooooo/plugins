@@ -90,7 +90,7 @@ class ManagerTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name).resolve()
         self.patches=[]
-        for key,value in dict(HOME=self.root,STATE=self.root/'state',CONFIG=self.root/'state/config.json',BASE=self.root/'family',INSTALL=self.root/'install',BIN=self.root/'bin').items():
+        for key,value in dict(HOME=self.root,STATE=self.root/'state',CONFIG=self.root/'state/config.json',BASE=self.root/'family',INSTALL=self.root/'install',BIN=self.root/'bin',CODEX_READBACK_TRIES=1).items():
             p=patch.object(u,key,value);p.start();self.addCleanup(p.stop)
         patcher=patch.object(u,'codex_entries',return_value=[]);patcher.start();self.addCleanup(patcher.stop)
         patcher=patch.object(u,'canonical_sources',return_value={});patcher.start();self.addCleanup(patcher.stop)
@@ -125,6 +125,26 @@ class ManagerTests(unittest.TestCase):
         u.install_bytes(newer,'9.0.0')
         u.install_bytes(SOURCE.read_bytes(),u.VERSION)
         self.assertEqual((u.INSTALL/'use.py').read_bytes(),newer)
+
+    def test_failure_reasons_do_not_misread_busy_tools_or_ids(self):
+        busy='sflow 0.8.0 -> 0.8.1 local upgrade blocked: run 3132854f-4031-4403-a403-000000000403 (blocked)'
+        self.assertEqual(u.failure_reason(2,busy,'cli'),'the tool refused to upgrade while it has work in progress')
+        self.assertEqual(u.failure_reason(2,'run 3132854f-4031-4403-a403-000000000403 failed','cli'),'owner command failed; see private upgrade log')
+        self.assertEqual(u.failure_reason(2,'HTTP 403 Forbidden','cli'),'remote access denied (HTTP 403)')
+
+    def test_diverged_skill_checkout_needs_attention_not_failure(self):
+        report={'items':[]}
+        with patch.object(u,'run',return_value=(128,'fatal: Not possible to fast-forward, aborting.')):
+            row=u.step(report,'memory-use','skill',['git','pull','--ff-only'])
+        self.assertEqual(row['status'],'manual');self.assertIn('diverged',row['reason'])
+
+    def test_codex_readback_waits_for_a_lagging_listing(self):
+        plugin=dict(pluginId='use-family@leeguooooo-plugins',name='use-family',marketplaceName='leeguooooo-plugins',version='0.21.1',enabled=True,marketplaceSource={'sourceType':'git'})
+        reads=[[plugin],[dict(plugin,version='0.21.1')],[dict(plugin,version='0.24.0')]]
+        report={'items':[]}
+        with patch.object(u,'CODEX_READBACK_TRIES',4),patch.object(u.time,'sleep'),patch.object(u,'codex_entries',side_effect=lambda:reads.pop(0)),patch.object(u,'codex_targets',return_value={'use-family@leeguooooo-plugins':'0.24.0'}),patch.object(u,'run',return_value=(0,'{}')),patch.object(u.shutil,'which',return_value='codex'):
+            u.codex_upgrade(report,['use-family'],False)
+        self.assertEqual(report['items'][-1]['status'],'updated')
 
     def test_commands_separate_manager_and_family_updates(self):
         report={'ok':True,'items':[]}
