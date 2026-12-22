@@ -4,7 +4,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "android-use",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "license": "PolyForm-Shield-1.0.0",
       "platforms": [
         "darwin-arm64",
@@ -15,7 +15,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/android-use",
-        "tag": "v0.6.1",
+        "tag": "v0.6.2",
         "bin": "android-use",
         "checksumSuffix": ".sha256"
       },
@@ -81,7 +81,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "chatgpt-use",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -93,7 +93,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/chatgpt-use",
-        "tag": "v0.1.2",
+        "tag": "v0.2.0",
         "bin": "chatgpt-use",
         "checksumSuffix": ".sha256"
       },
@@ -117,7 +117,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "discord-use",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "license": "MIT OR Apache-2.0",
       "platforms": [
         "darwin-arm64",
@@ -128,7 +128,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/discord-use",
-        "tag": "v0.2.3",
+        "tag": "v0.2.4",
         "bin": "discord-use",
         "checksumSuffix": ".sha256"
       },

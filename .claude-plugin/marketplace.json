@@ -23,12 +23,12 @@
     {
       "name": "claude-statusbar",
       "description": "Claude Code status-line monitor with 5h/7d usage, reset timers, per-segment colors and a macOS HUD. Optional cached network observations and local custom-endpoint notices preserve unknown and last-known states without predicting account suspension. cs doctor links to IP Check and Thermo for explicit detailed checks. Install the cs CLI through GitHub Release binaries.",
-      "version": "3.55.0",
+      "version": "3.55.1",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/claude-code-usage-bar.git",
-        "ref": "v3.55.0"
+        "ref": "v3.55.1"
       },
       "homepage": "https://github.com/leeguooooo/claude-code-usage-bar",
       "license": "MIT"
@@ -114,12 +114,12 @@
     {
       "name": "android-use",
       "description": "Agent control of real Android devices: native Unicode input, screen reads, semantic waits and batch actions through CLI and MCP.",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/android-use.git",
-        "ref": "v0.6.1"
+        "ref": "v0.6.2"
       },
       "homepage": "https://github.com/leeguooooo/android-use",
       "strict": true,
@@ -398,12 +398,12 @@
     {
       "name": "discord-use",
       "description": "Fast REST-only Discord CLI + MCP server in one ~6 MB Rust binary. Drop-in replacement for mcp-discord — no gateway, no Node.js, sub-second start.",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/discord-use.git",
-        "ref": "v0.2.3"
+        "ref": "v0.2.4"
       },
       "homepage": "https://github.com/leeguooooo/discord-use",
       "skills": [
@@ -418,12 +418,12 @@
     {
       "name": "chatgpt-use",
       "description": "Turn a ChatGPT web subscription into a coding-agent backend — no API key, no Codex billing. Ask/plan/review/delegate via the logged-in web conversation; built on chrome-use.",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chatgpt-use.git",
-        "ref": "v0.1.2"
+        "ref": "v0.2.0"
       },
       "homepage": "https://github.com/leeguooooo/chatgpt-use",
       "skills": [
