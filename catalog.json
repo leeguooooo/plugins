@@ -187,7 +187,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "mail-use",
-      "version": "4.0.2",
+      "version": "4.1.0",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -198,7 +198,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/mail-use",
-        "tag": "v4.0.2",
+        "tag": "v4.1.0",
         "bin": "mail-use",
         "checksumSuffix": ".sha256"
       },
@@ -437,7 +437,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "ocs",
-      "version": "0.9.50",
+      "version": "0.9.51",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -445,7 +445,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/open-cross-session",
-        "tag": "v0.9.50"
+        "tag": "v0.9.51"
       },
       "skills": [
         "./skills/ocs"
