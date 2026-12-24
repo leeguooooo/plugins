@@ -4,6 +4,13 @@ Install and manage developer tools for Claude Code, Codex and other [agent hosts
 
 为 Claude Code、Codex 等宿主安装和管理开发工具。参见[接入说明](docs/integrations.md)和[许可与商用](#license-and-commercial-use)。
 
+| Goal | Start here |
+| --- | --- |
+| Find a tool | Browse the [plugin catalog](#plugins). |
+| Install a specific tool | [Choose individual tools](#install-the-uses-you-want) after adding the marketplace. |
+| Update an existing setup | [Upgrade the installed family](#upgrade-the-installed-family). |
+| Use a different agent host | Follow the [integration guide](docs/integrations.md). |
+
 ## Add this marketplace
 
 ```
