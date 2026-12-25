@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "discord-use",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "license": "MIT OR Apache-2.0",
   "platforms": [
     "darwin-arm64",
@@ -12,7 +12,7 @@
   "install": {
     "type": "github-release",
     "repo": "leeguooooo/discord-use",
-    "tag": "v0.2.4",
+    "tag": "v0.2.5",
     "bin": "discord-use",
     "checksumSuffix": ".sha256"
   },

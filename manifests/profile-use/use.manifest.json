@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "profile-use",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -10,7 +10,7 @@
   "install": {
     "type": "github-tag",
     "repo": "leeguooooo/profile-use",
-    "tag": "v0.4.4"
+    "tag": "v0.5.0"
   },
   "skills": [
     "./"

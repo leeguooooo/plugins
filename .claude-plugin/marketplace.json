@@ -131,12 +131,12 @@
     {
       "name": "image-use",
       "description": "Use your ChatGPT subscription to generate images from the command line — no OPENAI_API_KEY, no gateway, no daemon. Zero-dep Python CLI + AI-agent skill.",
-      "version": "0.36.0",
+      "version": "0.36.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/image-use.git",
-        "ref": "v0.36.0"
+        "ref": "v0.36.1"
       },
       "homepage": "https://github.com/leeguooooo/image-use",
       "skills": [
@@ -187,12 +187,12 @@
     {
       "name": "message-use",
       "description": "iMessage & SMS for AI agents through macOS Messages — read, search, watch and send texts, and pull verification codes (短信验证码) out of incoming messages with `message-use code --wait`. Read-only database access; sending previews until confirmed.",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/message-use.git",
-        "ref": "v0.1.5"
+        "ref": "v0.1.6"
       },
       "homepage": "https://github.com/leeguooooo/message-use",
       "skills": [
@@ -207,12 +207,12 @@
     {
       "name": "paste-use",
       "description": "Pastyx clipboard history for AI agents — list, search and read what you copied (text, links, code, images with recognised text, files), re-copy an old clip, or put text on the clipboard. Reads the app's local database read-only (no sign-in, works offline); secret-looking values are masked by default. macOS and Windows.",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/paste-use.git",
-        "ref": "v0.1.3"
+        "ref": "v0.1.4"
       },
       "homepage": "https://github.com/leeguooooo/paste-use",
       "skills": [
@@ -227,12 +227,12 @@
     {
       "name": "switch-use",
       "description": "Let AI agents drive a real Nintendo Switch (Atmosphère + sys-botbase) over the LAN — computer-use for the Switch: on-screen text with touch points (macOS Vision OCR), tap a label, wait for a screen, settled-screen observation, buttons, sticks, touch, typing, screenshots. 让 AI 操作任天堂 Switch。Single Rust binary, no daemon.",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/switch-use.git",
-        "ref": "v0.2.4"
+        "ref": "v0.2.5"
       },
       "homepage": "https://github.com/leeguooooo/switch-use",
       "skills": [
@@ -284,12 +284,12 @@
     {
       "name": "profile-use",
       "description": "Safely fill registration, signup, checkout, banking, KYC, and onboarding forms from a private local personal profile — privacy-first, consent before submission.",
-      "version": "0.4.4",
+      "version": "0.5.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/profile-use.git",
-        "ref": "v0.4.4"
+        "ref": "v0.5.0"
       },
       "homepage": "https://github.com/leeguooooo/profile-use",
       "skills": [
@@ -304,12 +304,12 @@
     {
       "name": "memory-use",
       "description": "Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/memory-use.git",
-        "ref": "v0.9.0"
+        "ref": "v0.10.0"
       },
       "homepage": "https://github.com/leeguooooo/memory-use",
       "skills": [
@@ -324,12 +324,12 @@
     {
       "name": "ocs",
       "description": "open-cross-session — AI coding agents talking to each other: Claude Code, Codex and Pi sessions on this machine, and on paired machines on the same LAN over a mutually authenticated, encrypted link. Message, wake, delegate, get notified when a peer goes idle. One static binary, no server.",
-      "version": "0.9.54",
+      "version": "0.9.55",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/open-cross-session.git",
-        "ref": "v0.9.54"
+        "ref": "v0.9.55"
       },
       "homepage": "https://github.com/leeguooooo/open-cross-session",
       "skills": [
@@ -364,12 +364,12 @@
     {
       "name": "bitwarden-use",
       "description": "Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.",
-      "version": "0.12.6",
+      "version": "0.12.7",
       "category": "security",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/bitwarden-use.git",
-        "ref": "v0.12.6"
+        "ref": "v0.12.7"
       },
       "homepage": "https://github.com/leeguooooo/bitwarden-use",
       "skills": [
@@ -398,12 +398,12 @@
     {
       "name": "discord-use",
       "description": "Fast REST-only Discord CLI + MCP server in one ~6 MB Rust binary. Drop-in replacement for mcp-discord — no gateway, no Node.js, sub-second start.",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/discord-use.git",
-        "ref": "v0.2.4"
+        "ref": "v0.2.5"
       },
       "homepage": "https://github.com/leeguooooo/discord-use",
       "skills": [
@@ -418,12 +418,12 @@
     {
       "name": "chatgpt-use",
       "description": "Turn a ChatGPT web subscription into a coding-agent backend — no API key, no Codex billing. Ask/plan/review/delegate via the logged-in web conversation; built on chrome-use.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chatgpt-use.git",
-        "ref": "v0.2.0"
+        "ref": "v0.2.1"
       },
       "homepage": "https://github.com/leeguooooo/chatgpt-use",
       "skills": [

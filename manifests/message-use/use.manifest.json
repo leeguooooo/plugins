@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "message-use",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -10,7 +10,7 @@
   "install": {
     "type": "github-tag",
     "repo": "leeguooooo/message-use",
-    "tag": "v0.1.5"
+    "tag": "v0.1.6"
   },
   "skills": [
     "./skills/message-use"
