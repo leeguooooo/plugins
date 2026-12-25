@@ -23,12 +23,12 @@
     {
       "name": "claude-statusbar",
       "description": "Claude Code status-line monitor with 5h/7d usage, reset timers, per-segment colors and a macOS HUD. Optional cached network observations and local custom-endpoint notices preserve unknown and last-known states without predicting account suspension. cs doctor links to IP Check and Thermo for explicit detailed checks. Install the cs CLI through GitHub Release binaries.",
-      "version": "3.56.3",
+      "version": "3.56.4",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/claude-code-usage-bar.git",
-        "ref": "v3.56.3"
+        "ref": "v3.56.4"
       },
       "homepage": "https://github.com/leeguooooo/claude-code-usage-bar",
       "license": "MIT"
@@ -54,12 +54,12 @@
     {
       "name": "chrome-use",
       "description": "Browser automation CLI for AI agents — drive a real, logged-in Chrome with snapshot/@ref structured reads, stealth, and multi-agent tab isolation. The skill teaches agents the CLI; an MCP server mode (chrome-use mcp) covers no-shell hosts.",
-      "version": "1.7.5",
+      "version": "1.7.6",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chrome-use.git",
-        "ref": "v1.7.5"
+        "ref": "v1.7.6"
       },
       "homepage": "https://github.com/leeguooooo/chrome-use",
       "skills": [
@@ -74,12 +74,12 @@
     {
       "name": "cookie-use",
       "description": "Agent-friendly multi-account session manager — capture, store, list, switch, and apply logged-in sessions for any website, across browsers and profiles. Encrypted local vault, built on chrome-use.",
-      "version": "0.11.8",
+      "version": "0.11.9",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/cookie-use.git",
-        "ref": "v0.11.8"
+        "ref": "v0.11.9"
       },
       "homepage": "https://github.com/leeguooooo/cookie-use",
       "skills": [
@@ -114,12 +114,12 @@
     {
       "name": "android-use",
       "description": "Agent control of real Android devices: native Unicode input, screen reads, semantic waits and batch actions through CLI and MCP.",
-      "version": "0.6.2",
+      "version": "0.6.3",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/android-use.git",
-        "ref": "v0.6.2"
+        "ref": "v0.6.3"
       },
       "homepage": "https://github.com/leeguooooo/android-use",
       "strict": true,
