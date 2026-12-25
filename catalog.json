@@ -437,7 +437,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "motion-use",
-      "version": "0.32.2",
+      "version": "0.33.0",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -448,7 +448,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/motion-use",
-        "tag": "v0.32.2"
+        "tag": "v0.33.0"
       },
       "skills": [
         "./"
@@ -504,7 +504,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "ocs",
-      "version": "0.9.55",
+      "version": "0.9.57",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -512,7 +512,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/open-cross-session",
-        "tag": "v0.9.55"
+        "tag": "v0.9.57"
       },
       "skills": [
         "./skills/ocs"
@@ -524,7 +524,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "sflow",
-      "version": "0.12.1",
+      "version": "0.13.0",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -535,7 +535,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/session-flow",
-        "tag": "v0.12.1"
+        "tag": "v0.13.0"
       },
       "skills": [
         "./skills/sflow"
