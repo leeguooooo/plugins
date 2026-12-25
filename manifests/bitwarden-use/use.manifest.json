@@ -14,7 +14,20 @@
   "skills": [
     "./"
   ],
-  "setup": [],
+  "setup": [
+    {
+      "key": "BITWARDEN_ACCOUNT",
+      "type": "account",
+      "label": "Vault account",
+      "required": true,
+      "files": [
+        "~/Library/Application Support/rbw*/config.json",
+        "$XDG_CONFIG_HOME/rbw*/config.json",
+        "~/.config/rbw*/config.json"
+      ],
+      "command": "bitwarden-use config set email <email>"
+    }
+  ],
   "requires": [
     "Bitwarden CLI"
   ],

@@ -31,7 +31,13 @@
       "key": "DISCORD_TOKEN",
       "type": "secret",
       "label": "Discord bot token",
-      "required": true
+      "required": true,
+      "env": [
+        "DISCORD_TOKEN"
+      ],
+      "files": [
+        "~/.config/discord-use/config.toml"
+      ]
     }
   ],
   "requires": [],

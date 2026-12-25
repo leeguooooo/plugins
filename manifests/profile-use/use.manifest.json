@@ -15,7 +15,22 @@
   "skills": [
     "./"
   ],
-  "setup": [],
+  "setup": [
+    {
+      "key": "PROFILE_USE_PROFILE",
+      "type": "config",
+      "label": "Personal profile",
+      "required": true,
+      "files": [
+        "$PROFILE_USE_DIR/*.profile.json",
+        "$PERSONAL_AUTOFILL_DIR/*.profile.json",
+        "~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/profile-use/*.profile.json",
+        "~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/personal-autofill/*.profile.json",
+        "~/.config/profile-use/*.profile.json",
+        "~/.config/personal-autofill/*.profile.json"
+      ]
+    }
+  ],
   "requires": [],
   "risk": "high"
 }

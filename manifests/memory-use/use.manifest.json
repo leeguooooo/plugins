@@ -18,7 +18,23 @@
   "skills": [
     "./"
   ],
-  "setup": [],
+  "setup": [
+    {
+      "key": "MEMORY_USE_REPO",
+      "type": "config",
+      "label": "Notes repository",
+      "required": true,
+      "env": [
+        "MEMORY_USE_REPO",
+        "MEMORY_USE_DIR"
+      ],
+      "files": [
+        "$MEMORY_USE_CONFIG_DIR/config.json",
+        "~/.config/memory-use/config.json"
+      ],
+      "command": "memory-use init"
+    }
+  ],
   "requires": [
     "Python 3"
   ],

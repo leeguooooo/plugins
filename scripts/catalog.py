@@ -1,7 +1,16 @@
 """Generate the host-neutral catalog for the MCP servers verified by this repo."""
+import importlib.util
 import json
 import sys
 from pathlib import Path
+
+# Setup fields live in use.py, which also has to work without this repository.
+_spec = importlib.util.spec_from_file_location(
+    "use_manager", Path(__file__).resolve().parents[1] / "plugins/use-manager/scripts/use.py")
+_use = importlib.util.module_from_spec(_spec)
+sys.dont_write_bytecode = True
+_spec.loader.exec_module(_use)
+SETUP = _use.SETUP
 
 MAC = ["darwin-arm64", "darwin-x64"]
 UNIX = MAC + ["linux-x64", "linux-arm64"]
@@ -30,7 +39,11 @@ OTHER = {
     "ocs": (["darwin-arm64"], [], "high"),
     "sflow": (UNIX, [], "high"),
     "bitwarden-use": (["darwin-arm64"], ["Bitwarden CLI"], "high"),
+    # Windows x64 has its own experimental release tag, so this pinned one is macOS only.
+    "wechat-use": (["darwin-arm64"], ["managed WeChat 4.1.9", "activation code"], "high"),
 }
+# Licenses that forbid commercial use.
+NON_COMMERCIAL = {"wechat-use"}
 REPOS = {"ocs": "open-cross-session", "sflow": "session-flow"}
 
 
@@ -48,13 +61,10 @@ def catalog():
             result.append(dict(schema="./manifest.v1.json", name=name, version=entry["version"],
                                license=entry["license"], platforms=platforms,
                                install=dict(type="github-tag", repo=repo, tag=tag),
-                               skills=entry.get("skills") or ["./"], setup=[], requires=requires, risk=risk))
+                               skills=entry.get("skills") or ["./"], setup=SETUP.get(name, []),
+                               requires=requires, risk=risk,
+                               **({"commercial": False} if name in NON_COMMERCIAL else {})))
             continue
-        setup = []
-        if name == "discord-use":
-            setup.append(dict(key="DISCORD_TOKEN", type="secret", label="Discord bot token", required=True))
-        if name == "android-use":
-            setup.append(dict(key="ANDROID_USE_TOKEN", type="secret", label="External daemon token", required=False))
         command = "iphone-use-mcp" if name == "iphone-use" else name
         args = {"iphone-use": [], "mail-use": ["mcp", "serve"],
                 "chatgpt-use": ["agent-mcp"]}.get(name, ["mcp"])
@@ -64,7 +74,7 @@ def catalog():
                                         checksumSuffix=".sha256"),
                            skills=entry.get("skills") or ["./skills/" + name],
                            mcp=dict(transport="stdio", command=command, args=args),
-                           setup=setup, requires=requires, risk=risk))
+                           setup=SETUP.get(name, []), requires=requires, risk=risk))
     return {"version": 1, "plugins": result}
 
 
