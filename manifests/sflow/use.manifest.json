@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "sflow",
-  "version": "0.9.2",
+  "version": "0.12.1",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -12,7 +12,7 @@
   "install": {
     "type": "github-tag",
     "repo": "leeguooooo/session-flow",
-    "tag": "v0.9.2"
+    "tag": "v0.12.1"
   },
   "skills": [
     "./skills/sflow"

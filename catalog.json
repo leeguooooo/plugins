@@ -437,7 +437,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "ocs",
-      "version": "0.9.51",
+      "version": "0.9.54",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -445,7 +445,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/open-cross-session",
-        "tag": "v0.9.51"
+        "tag": "v0.9.54"
       },
       "skills": [
         "./skills/ocs"
@@ -457,7 +457,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "sflow",
-      "version": "0.9.2",
+      "version": "0.12.1",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -468,7 +468,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/session-flow",
-        "tag": "v0.9.2"
+        "tag": "v0.12.1"
       },
       "skills": [
         "./skills/sflow"
