@@ -45,6 +45,29 @@ HOSTS = {
     'grok':{'home':'.grok','skills':os.environ.get('GROK_SKILLS_DIR') or '.grok/skills'},
     'cursor':{'home':'.cursor','skills':'.cursor/skills'},
 }
+# What a member still needs from the user after its CLI is installed. scripts/catalog.py publishes
+# this in the manifests. An item counts as set when any `env` variable is non-empty or any `files`
+# pattern exists; doctor only looks at whether a file is there and never opens it. A pattern whose
+# $VARIABLE is unset is skipped.
+SETUP = {
+    'android-use':[dict(key='ANDROID_USE_TOKEN',type='secret',label='External daemon token',required=False,env=['ANDROID_USE_TOKEN'])],
+    'bitwarden-use':[dict(key='BITWARDEN_ACCOUNT',type='account',label='Vault account',required=True,
+        files=['~/Library/Application Support/rbw*/config.json','$XDG_CONFIG_HOME/rbw*/config.json','~/.config/rbw*/config.json'],command='bitwarden-use config set email <email>')],
+    'discord-use':[dict(key='DISCORD_TOKEN',type='secret',label='Discord bot token',required=True,
+        env=['DISCORD_TOKEN'],files=['~/.config/discord-use/config.toml'])],
+    'iphone-use':[dict(key='IPHONE_USE_UDID',type='config',label='Paired iPhone',required=True,
+        env=['IPHONE_USE_UDID'],files=['~/Library/LaunchAgents/com.leeguoo.iphone-use*.plist'],command='iphone-use setup')],
+    'mail-use':[dict(key='MAIL_ACCOUNT',type='account',label='Mail account',required=True,
+        files=['$MAILBOX_CONFIG_DIR/auth.json','$XDG_CONFIG_HOME/mailbox/auth.json','~/.config/mailbox/auth.json'],command='mail-use account add')],
+    'memory-use':[dict(key='MEMORY_USE_REPO',type='config',label='Notes repository',required=True,
+        env=['MEMORY_USE_REPO','MEMORY_USE_DIR'],files=['$MEMORY_USE_CONFIG_DIR/config.json','~/.config/memory-use/config.json'],command='memory-use init')],
+    'profile-use':[dict(key='PROFILE_USE_PROFILE',type='config',label='Personal profile',required=True,
+        files=[d+'/*.profile.json' for d in ('$PROFILE_USE_DIR','$PERSONAL_AUTOFILL_DIR',
+            '~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/profile-use','~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/personal-autofill',
+            '~/.config/profile-use','~/.config/personal-autofill')])],
+    'wechat-use':[dict(key='WECHAT_MANAGED_COPY',type='config',label='Activation and the managed WeChat copy',required=True,
+        files=['~/.wx-rs/managed-wechat.json'],command='wechat-use setup')],
+}
 try:
     _metadata=json.loads((SCRIPT.parent/'installed.json').read_text(encoding='utf-8-sig'))
     _paths=_metadata.get('paths',{}) if _metadata.get('installPath')==str(SCRIPT.parent) else {}
@@ -475,6 +498,23 @@ def picked_members():
     return [n for n in NAMES if installed_cli(n) or n in plugins or (BASE/n/'.git').is_dir() or any((HOME/HOSTS[h]['skills']/n/'SKILL.md').is_file() for h in HOSTS)]
 
 
+def setup_done(item):
+    if any(os.environ.get(k) for k in item.get('env',[])): return True
+    for pattern in item.get('files',[]):
+        head,_,rest=pattern.partition('/')
+        base=str(HOME) if head=='~' else os.environ.get(head[1:])
+        if not base: continue
+        try:
+            if next(Path(base).expanduser().glob(rest),None): return True
+        except (OSError,ValueError,NotImplementedError): return True  # unreadable is not the same as missing
+    return False
+
+
+def setup_required(names):
+    return [dict(name=n,**{k:i[k] for k in ('key','type','label','command') if k in i})
+            for n in names for i in SETUP.get(n,[]) if i['required'] and not setup_done(i)]
+
+
 def doctor(names=None):
     picked=names is None
     names=picked_members() if picked else names
@@ -484,7 +524,8 @@ def doctor(names=None):
     missing=[n for n in names if n not in NO_CLI and not installed_cli(n)]
     outdated=[i['name'] for i in read(STATE/'last-report.json').get('items',[]) if i.get('status')=='available' and i.get('name') in names]
     linked={h:[n for n in names if (HOME/HOSTS[h]['skills']/n/'SKILL.md').is_file()] for h in hosts}
-    result=dict(ok=not missing,hosts=hosts,missing=missing,outdated=outdated,setup_required=[],skills=linked)
+    result=dict(ok=not missing,hosts=hosts,missing=missing,outdated=outdated,
+        setup_required=setup_required([n for n in names if n not in missing]),skills=linked)
     if picked: result['available']=[n for n in NAMES if n not in names]
     return result
 

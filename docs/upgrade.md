@@ -56,11 +56,21 @@ Any CLI invocation may check for a newer release, at most once per 24 hours:
   `<name> <latest> is available (you have <current>). Upgrade: <name> upgrade`
 - Skip the check and the notice when any of these is set: `CI`,
   `<NAME>_NO_UPDATE_CHECK` (upper-case name, `-` → `_`, e.g. `CHROME_USE_NO_UPDATE_CHECK`),
-  or the family-wide `USE_NO_UPDATE_CHECK`. Also skip for `upgrade`, `--version` and `--help`.
+  or the family-wide `USE_NO_UPDATE_CHECK` or `USE_NO_AUTOUPDATE`. Also skip for `upgrade`, `--version` and `--help`.
 - The check must not slow the command down: use the cache when fresh; when stale, check
   with the 2 s timeout (or in the background if the language makes that easy).
 
 Agents see stderr, so they learn about the update without the user knowing any command.
+
+## Release assets
+
+Every release that ships binaries publishes them as `<tool>-<platform>.tar.gz` (`.zip` on Windows).
+`<platform>` is an id from the manifest: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64` or
+`win32-x64`. The version is in the tag, not in the name, so `releases/latest/download/<file>` works.
+Each archive has a `<file>.sha256`, and one `SHA256SUMS` covers the whole release.
+
+A member that used other names keeps publishing them next to these: installed versions look for the
+old names when they upgrade. App bundles, installers and universal binaries may use names of their own.
 
 ## 3. Refreshing the skill
 

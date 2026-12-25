@@ -34,7 +34,10 @@
           "key": "ANDROID_USE_TOKEN",
           "type": "secret",
           "label": "External daemon token",
-          "required": false
+          "required": false,
+          "env": [
+            "ANDROID_USE_TOKEN"
+          ]
         }
       ],
       "requires": [
@@ -147,7 +150,13 @@
           "key": "DISCORD_TOKEN",
           "type": "secret",
           "label": "Discord bot token",
-          "required": true
+          "required": true,
+          "env": [
+            "DISCORD_TOKEN"
+          ],
+          "files": [
+            "~/.config/discord-use/config.toml"
+          ]
         }
       ],
       "requires": [],
@@ -177,7 +186,21 @@
         "command": "iphone-use-mcp",
         "args": []
       },
-      "setup": [],
+      "setup": [
+        {
+          "key": "IPHONE_USE_UDID",
+          "type": "config",
+          "label": "Paired iPhone",
+          "required": true,
+          "env": [
+            "IPHONE_USE_UDID"
+          ],
+          "files": [
+            "~/Library/LaunchAgents/com.leeguoo.iphone-use*.plist"
+          ],
+          "command": "iphone-use setup"
+        }
+      ],
       "requires": [
         "paired iPhone",
         "iPhoneUse.app"
@@ -213,7 +236,20 @@
           "serve"
         ]
       },
-      "setup": [],
+      "setup": [
+        {
+          "key": "MAIL_ACCOUNT",
+          "type": "account",
+          "label": "Mail account",
+          "required": true,
+          "files": [
+            "$MAILBOX_CONFIG_DIR/auth.json",
+            "$XDG_CONFIG_HOME/mailbox/auth.json",
+            "~/.config/mailbox/auth.json"
+          ],
+          "command": "mail-use account add"
+        }
+      ],
       "requires": [
         "configured mailbox"
       ],
@@ -353,7 +389,22 @@
       "skills": [
         "./"
       ],
-      "setup": [],
+      "setup": [
+        {
+          "key": "PROFILE_USE_PROFILE",
+          "type": "config",
+          "label": "Personal profile",
+          "required": true,
+          "files": [
+            "$PROFILE_USE_DIR/*.profile.json",
+            "$PERSONAL_AUTOFILL_DIR/*.profile.json",
+            "~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/profile-use/*.profile.json",
+            "~/Library/Mobile Documents/com~apple~CloudDocs/Agent Profiles/personal-autofill/*.profile.json",
+            "~/.config/profile-use/*.profile.json",
+            "~/.config/personal-autofill/*.profile.json"
+          ]
+        }
+      ],
       "requires": [],
       "risk": "high"
     },
@@ -428,7 +479,23 @@
       "skills": [
         "./"
       ],
-      "setup": [],
+      "setup": [
+        {
+          "key": "MEMORY_USE_REPO",
+          "type": "config",
+          "label": "Notes repository",
+          "required": true,
+          "env": [
+            "MEMORY_USE_REPO",
+            "MEMORY_USE_DIR"
+          ],
+          "files": [
+            "$MEMORY_USE_CONFIG_DIR/config.json",
+            "~/.config/memory-use/config.json"
+          ],
+          "command": "memory-use init"
+        }
+      ],
       "requires": [
         "Python 3"
       ],
@@ -493,11 +560,59 @@
       "skills": [
         "./"
       ],
-      "setup": [],
+      "setup": [
+        {
+          "key": "BITWARDEN_ACCOUNT",
+          "type": "account",
+          "label": "Vault account",
+          "required": true,
+          "files": [
+            "~/Library/Application Support/rbw*/config.json",
+            "$XDG_CONFIG_HOME/rbw*/config.json",
+            "~/.config/rbw*/config.json"
+          ],
+          "command": "bitwarden-use config set email <email>"
+        }
+      ],
       "requires": [
         "Bitwarden CLI"
       ],
       "risk": "high"
+    },
+    {
+      "schema": "./manifest.v1.json",
+      "name": "wechat-use",
+      "version": "1.19.45",
+      "license": "LicenseRef-wechat-use-Non-Commercial-Learning",
+      "platforms": [
+        "darwin-arm64"
+      ],
+      "install": {
+        "type": "github-tag",
+        "repo": "leeguooooo/wechat-use",
+        "tag": "v1.19.45"
+      },
+      "skills": [
+        "./"
+      ],
+      "setup": [
+        {
+          "key": "WECHAT_MANAGED_COPY",
+          "type": "config",
+          "label": "Activation and the managed WeChat copy",
+          "required": true,
+          "files": [
+            "~/.wx-rs/managed-wechat.json"
+          ],
+          "command": "wechat-use setup"
+        }
+      ],
+      "requires": [
+        "managed WeChat 4.1.9",
+        "activation code"
+      ],
+      "risk": "high",
+      "commercial": false
     }
   ]
 }

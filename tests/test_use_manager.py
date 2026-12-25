@@ -37,6 +37,21 @@ class ManagerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents,grok'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'installed_cli',lambda n:None):
             result=u.doctor(['mail-use','profile-use'])
         self.assertEqual(result['hosts'],['agents','grok']); self.assertEqual(result['missing'],['mail-use'])
+    def test_doctor_reports_setup_the_user_still_has_to_do(self):
+        clean={k:'' for items in u.SETUP.values() for i in items for k in i.get('env',[])}
+        clean.update({k:'' for k in ('MAILBOX_CONFIG_DIR','XDG_CONFIG_HOME','PROFILE_USE_DIR','PERSONAL_AUTOFILL_DIR','MEMORY_USE_CONFIG_DIR')},USE_HOSTS='agents')
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,clean), patch.object(u,'STATE',Path(tmp)), patch.object(u,'HOME',Path(tmp)), patch.object(u,'installed_cli',lambda n:None if n=='wechat-use' else '/x/'+n):
+            names=['discord-use','mail-use','profile-use','android-use','ocs','wechat-use']
+            todo=lambda:[i['name'] for i in u.doctor(names)['setup_required']]
+            # Optional items, members without setup and members that are not installed are left out.
+            self.assertEqual(todo(),['discord-use','mail-use','profile-use'])
+            self.assertEqual(u.doctor(['mail-use'])['setup_required'],[dict(name='mail-use',key='MAIL_ACCOUNT',type='account',label='Mail account',command='mail-use account add')])
+            os.environ['DISCORD_TOKEN']='x'
+            (Path(tmp)/'.config/profile-use').mkdir(parents=True);(Path(tmp)/'.config/profile-use/personal.profile.json').write_text('{}')
+            os.environ['MAILBOX_CONFIG_DIR']=str(Path(tmp)/'mail')
+            self.assertEqual(todo(),['mail-use'])
+            (Path(tmp)/'mail').mkdir();(Path(tmp)/'mail/auth.json').write_text('{}')
+            self.assertEqual(todo(),[])
     def test_doctor_without_names_only_reports_uses_the_user_picked(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'HOME',Path(tmp)), patch.object(u,'BASE',Path(tmp)/'fam'), patch.object(u,'installed_cli',lambda n:'/x/ocs' if n=='ocs' else None):
             (Path(tmp)/'fam/mail-use/.git').mkdir(parents=True)

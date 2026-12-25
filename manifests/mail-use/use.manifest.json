@@ -27,7 +27,20 @@
       "serve"
     ]
   },
-  "setup": [],
+  "setup": [
+    {
+      "key": "MAIL_ACCOUNT",
+      "type": "account",
+      "label": "Mail account",
+      "required": true,
+      "files": [
+        "$MAILBOX_CONFIG_DIR/auth.json",
+        "$XDG_CONFIG_HOME/mailbox/auth.json",
+        "~/.config/mailbox/auth.json"
+      ],
+      "command": "mail-use account add"
+    }
+  ],
   "requires": [
     "configured mailbox"
   ],

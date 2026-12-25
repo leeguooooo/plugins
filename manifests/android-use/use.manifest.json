@@ -31,7 +31,10 @@
       "key": "ANDROID_USE_TOKEN",
       "type": "secret",
       "label": "External daemon token",
-      "required": false
+      "required": false,
+      "env": [
+        "ANDROID_USE_TOKEN"
+      ]
     }
   ],
   "requires": [

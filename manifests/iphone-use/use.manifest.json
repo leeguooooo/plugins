@@ -22,7 +22,21 @@
     "command": "iphone-use-mcp",
     "args": []
   },
-  "setup": [],
+  "setup": [
+    {
+      "key": "IPHONE_USE_UDID",
+      "type": "config",
+      "label": "Paired iPhone",
+      "required": true,
+      "env": [
+        "IPHONE_USE_UDID"
+      ],
+      "files": [
+        "~/Library/LaunchAgents/com.leeguoo.iphone-use*.plist"
+      ],
+      "command": "iphone-use setup"
+    }
+  ],
   "requires": [
     "paired iPhone",
     "iPhoneUse.app"

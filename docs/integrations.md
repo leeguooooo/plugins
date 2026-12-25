@@ -13,12 +13,14 @@ use doctor      # JSON: missing CLIs of installed uses, outdated CLIs, skills pe
 
 `use doctor` exits 2 when a use you installed is missing its CLI; uses you did not install are listed as `available`, not missing. Neither command needs `~/.claude`.
 
+`setup_required` lists what installed uses still need from you, such as a token, an account or a paired device, with the command that sets it up when there is one. It checks environment variables and whether the usual files exist; it never opens them, so an expired login does not show up here. It does not change the exit code.
+
 | Variable | Effect |
 |---|---|
 | `USE_HOSTS` | `auto` (default) scans existing host folders; or a list such as `agents,grok`. Known hosts: `claude`, `codex`, `agents`, `grok`, `cursor` |
 | `GROK_SKILLS_DIR` | Overrides the Grok skills folder |
 | `USE_PLUGIN_ROOT` | Plugin root for the bundled scripts when the host has no `CLAUDE_PLUGIN_ROOT` |
-| `USE_NO_AUTOUPDATE` | Stops `use`'s scheduled updates and use-family's session-start CLI sync. Explicit `use upgrade` still runs. Member CLIs' own update checks use `<NAME>_NO_UPDATE_CHECK` for now |
+| `USE_NO_AUTOUPDATE` | Stops `use`'s scheduled updates and use-family's session-start CLI sync. Member CLIs' own daily checks read it too, from the first release after 2026-12-25 of each member (chrome-use, chatgpt-use, discord-use and mail-use already do). Explicit `use upgrade` still runs |
 
 ## Hosts
 
@@ -30,9 +32,11 @@ use doctor      # JSON: missing CLIs of installed uses, outdated CLIs, skills pe
 
 ## MCP servers
 
-[The host catalog](../catalog.json) lists 18 family members, including the six stdio servers tested here. Each entry follows
+[The host catalog](../catalog.json) lists 19 family members, including the six stdio servers tested here. Each entry follows
 [manifest.v1.json](../manifest.v1.json). Read the release tag, supported platforms and required
 setup before installing. Store credentials in the host. No credential values belong in the catalog.
+`setup` names what the user has to provide and, in `env` and `files`, how a host can tell it is done.
+`commercial: false` marks a license that forbids commercial use.
 The smoke tests exercise the handshake and tool discovery on Apple Silicon without invoking tools.
 A `github-tag` entry points to pinned skill source and makes no promise about a standalone CLI or MCP endpoint. Individual manifests are in [manifests](../manifests). Set `AGENT_HOST` to one supported host or `USE_HOSTS` to a comma-separated list. Bootstrap links missing skills for Grok and Cursor. Codex and Claude keep their own plugin installers.
 

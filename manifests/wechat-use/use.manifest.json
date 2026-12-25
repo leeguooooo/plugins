@@ -1,0 +1,35 @@
+{
+  "schema": "../../manifest.v1.json",
+  "name": "wechat-use",
+  "version": "1.19.45",
+  "license": "LicenseRef-wechat-use-Non-Commercial-Learning",
+  "platforms": [
+    "darwin-arm64"
+  ],
+  "install": {
+    "type": "github-tag",
+    "repo": "leeguooooo/wechat-use",
+    "tag": "v1.19.45"
+  },
+  "skills": [
+    "./"
+  ],
+  "setup": [
+    {
+      "key": "WECHAT_MANAGED_COPY",
+      "type": "config",
+      "label": "Activation and the managed WeChat copy",
+      "required": true,
+      "files": [
+        "~/.wx-rs/managed-wechat.json"
+      ],
+      "command": "wechat-use setup"
+    }
+  ],
+  "requires": [
+    "managed WeChat 4.1.9",
+    "activation code"
+  ],
+  "risk": "high",
+  "commercial": false
+}

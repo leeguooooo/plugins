@@ -33,6 +33,10 @@
       "type": "string",
       "minLength": 1
     },
+    "commercial": {
+      "type": "boolean",
+      "description": "false when the license forbids commercial use; absent means see the license"
+    },
     "platforms": {
       "type": "array",
       "minItems": 1,
@@ -153,13 +157,37 @@
             "pattern": "^[A-Z][A-Z_0-9]*$"
           },
           "type": {
-            "const": "secret"
+            "enum": [
+              "secret",
+              "account",
+              "config"
+            ]
           },
           "label": {
             "type": "string"
           },
           "required": {
             "type": "boolean"
+          },
+          "env": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z_0-9]*$"
+            }
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
