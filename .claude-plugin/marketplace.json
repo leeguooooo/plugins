@@ -187,12 +187,12 @@
     {
       "name": "message-use",
       "description": "iMessage & SMS for AI agents through macOS Messages — read, search, watch and send texts, and pull verification codes (短信验证码) out of incoming messages with `message-use code --wait`. Read-only database access; sending previews until confirmed.",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/message-use.git",
-        "ref": "v0.1.6"
+        "ref": "v0.1.7"
       },
       "homepage": "https://github.com/leeguooooo/message-use",
       "skills": [
@@ -207,12 +207,12 @@
     {
       "name": "paste-use",
       "description": "Pastyx clipboard history for AI agents — list, search and read what you copied (text, links, code, images with recognised text, files), re-copy an old clip, or put text on the clipboard. Reads the app's local database read-only (no sign-in, works offline); secret-looking values are masked by default. macOS and Windows.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/paste-use.git",
-        "ref": "v0.1.4"
+        "ref": "v0.1.5"
       },
       "homepage": "https://github.com/leeguooooo/paste-use",
       "skills": [

@@ -281,7 +281,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "message-use",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -290,7 +290,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/message-use",
-        "tag": "v0.1.6"
+        "tag": "v0.1.7"
       },
       "skills": [
         "./skills/message-use"
@@ -304,7 +304,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "paste-use",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -314,7 +314,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/paste-use",
-        "tag": "v0.1.4"
+        "tag": "v0.1.5"
       },
       "skills": [
         "./skills/paste-use"
