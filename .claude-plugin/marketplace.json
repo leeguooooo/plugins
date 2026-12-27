@@ -131,12 +131,12 @@
     {
       "name": "image-use",
       "description": "Use your ChatGPT subscription to generate images from the command line — no OPENAI_API_KEY, no gateway, no daemon. Zero-dep Python CLI + AI-agent skill.",
-      "version": "0.36.1",
+      "version": "0.36.2",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/image-use.git",
-        "ref": "v0.36.1"
+        "ref": "v0.36.2"
       },
       "homepage": "https://github.com/leeguooooo/image-use",
       "skills": [
@@ -247,12 +247,12 @@
     {
       "name": "thermo-use",
       "description": "How this Mac is doing, and fixing it, for AI agents — performance, temperatures, fans, battery, disk cleanup and agent diagnostics through the Thermo CLI. Undo cleanups, cleanup whitelist, keep a closed laptop awake, app uninstall/leftovers, startup items and Homebrew app updates. Also manages browser-tab overload: preview and create native Chrome groups, opt in to continuous organization, save and close reviewed background tabs, restore saved batches and undo grouping. Protected and agent tabs stay untouched. macOS.",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/thermo-use.git",
-        "ref": "v0.4.2"
+        "ref": "v0.4.3"
       },
       "homepage": "https://github.com/leeguooooo/thermo-use",
       "skills": [
@@ -344,12 +344,12 @@
     {
       "name": "sflow",
       "description": "Session Flow — run one JSON workflow across separate Claude Code, Codex, Pi and Antigravity (agy) sessions: each step in its own native TUI, a dependency graph with parallel steps, results passed and hash-checked over OCS, never auto-committed or resent. Trust and approval prompts are asked in your conversation and answered with your choice. macOS/Linux; needs tmux and ocs.",
-      "version": "0.13.1",
+      "version": "0.13.3",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/session-flow.git",
-        "ref": "v0.13.1"
+        "ref": "v0.13.3"
       },
       "homepage": "https://github.com/leeguooooo/session-flow",
       "skills": [

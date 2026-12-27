@@ -352,7 +352,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "thermo-use",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -361,7 +361,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/thermo-use",
-        "tag": "v0.4.2"
+        "tag": "v0.4.3"
       },
       "skills": [
         "./skills/thermo-use"
@@ -411,7 +411,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "image-use",
-      "version": "0.36.1",
+      "version": "0.36.2",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -423,7 +423,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/image-use",
-        "tag": "v0.36.1"
+        "tag": "v0.36.2"
       },
       "skills": [
         "./skills/image-use"
@@ -524,7 +524,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "sflow",
-      "version": "0.13.1",
+      "version": "0.13.3",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -535,7 +535,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/session-flow",
-        "tag": "v0.13.1"
+        "tag": "v0.13.3"
       },
       "skills": [
         "./skills/sflow"
