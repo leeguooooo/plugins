@@ -737,8 +737,6 @@ def member_asset(name):
         raise ValueError('Unsupported platform for pinned CLI')
     if name in ('message-use','paste-use') and system!='darwin':
         raise ValueError('This release pin requires macOS')
-    if name=='ocs' and (system,arch)!=('darwin','arm64'):
-        raise ValueError('This release pin requires Apple Silicon')
     if name in ('chatgpt-use','discord-use','switch-use'):
         target=('aarch64' if arch=='arm64' else 'x86_64')+('-apple-darwin' if system=='darwin' else '-unknown-linux-gnu')
     elif name=='android-use':
