@@ -151,12 +151,12 @@
     {
       "name": "motion-use",
       "description": "Directed local films for AI agents: authored shot plans, exact-time animation, Chinese/English and landscape/portrait outputs, default narration, audio timing and delivered-MP4 verification. HyperFrames CLI + agent skill; scene templates remain optional.",
-      "version": "0.33.0",
+      "version": "0.33.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/motion-use.git",
-        "ref": "v0.33.0"
+        "ref": "v0.33.1"
       },
       "homepage": "https://github.com/leeguooooo/motion-use",
       "dependencies": [
@@ -398,12 +398,12 @@
     {
       "name": "discord-use",
       "description": "Fast REST-only Discord CLI + MCP server in one ~6 MB Rust binary. Drop-in replacement for mcp-discord — no gateway, no Node.js, sub-second start.",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/discord-use.git",
-        "ref": "v0.2.5"
+        "ref": "v0.2.6"
       },
       "homepage": "https://github.com/leeguooooo/discord-use",
       "skills": [
