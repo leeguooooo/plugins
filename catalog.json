@@ -258,7 +258,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "cookie-use",
-      "version": "0.11.9",
+      "version": "0.11.10",
       "license": "Apache-2.0",
       "platforms": [
         "darwin-arm64",
@@ -267,7 +267,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/cookie-use",
-        "tag": "v0.11.9"
+        "tag": "v0.11.10"
       },
       "skills": [
         "./skills/cookie-use"
@@ -352,7 +352,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "thermo-use",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "license": "MIT",
       "platforms": [
         "darwin-arm64",
@@ -361,7 +361,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/thermo-use",
-        "tag": "v0.4.3"
+        "tag": "v0.4.4"
       },
       "skills": [
         "./skills/thermo-use"

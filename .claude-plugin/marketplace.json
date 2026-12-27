@@ -74,12 +74,12 @@
     {
       "name": "cookie-use",
       "description": "Agent-friendly multi-account session manager — capture, store, list, switch, and apply logged-in sessions for any website, across browsers and profiles. Encrypted local vault, built on chrome-use.",
-      "version": "0.11.9",
+      "version": "0.11.10",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/cookie-use.git",
-        "ref": "v0.11.9"
+        "ref": "v0.11.10"
       },
       "homepage": "https://github.com/leeguooooo/cookie-use",
       "skills": [
@@ -247,12 +247,12 @@
     {
       "name": "thermo-use",
       "description": "How this Mac is doing, and fixing it, for AI agents — performance, temperatures, fans, battery, disk cleanup and agent diagnostics through the Thermo CLI. Undo cleanups, cleanup whitelist, keep a closed laptop awake, app uninstall/leftovers, startup items and Homebrew app updates. Also manages browser-tab overload: preview and create native Chrome groups, opt in to continuous organization, save and close reviewed background tabs, restore saved batches and undo grouping. Protected and agent tabs stay untouched. macOS.",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/thermo-use.git",
-        "ref": "v0.4.3"
+        "ref": "v0.4.4"
       },
       "homepage": "https://github.com/leeguooooo/thermo-use",
       "skills": [
