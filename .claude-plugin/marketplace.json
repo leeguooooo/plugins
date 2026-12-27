@@ -54,12 +54,12 @@
     {
       "name": "chrome-use",
       "description": "Browser automation CLI for AI agents — drive a real, logged-in Chrome with snapshot/@ref structured reads, stealth, and multi-agent tab isolation. The skill teaches agents the CLI; an MCP server mode (chrome-use mcp) covers no-shell hosts.",
-      "version": "1.7.6",
+      "version": "1.7.7",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chrome-use.git",
-        "ref": "v1.7.6"
+        "ref": "v1.7.7"
       },
       "homepage": "https://github.com/leeguooooo/chrome-use",
       "skills": [
@@ -114,12 +114,12 @@
     {
       "name": "android-use",
       "description": "Agent control of real Android devices: native Unicode input, screen reads, semantic waits and batch actions through CLI and MCP.",
-      "version": "0.6.3",
+      "version": "0.7.0",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/android-use.git",
-        "ref": "v0.6.3"
+        "ref": "v0.7.0"
       },
       "homepage": "https://github.com/leeguooooo/android-use",
       "strict": true,
@@ -344,12 +344,12 @@
     {
       "name": "sflow",
       "description": "Session Flow — run one JSON workflow across separate Claude Code, Codex, Pi and Antigravity (agy) sessions: each step in its own native TUI, a dependency graph with parallel steps, results passed and hash-checked over OCS, never auto-committed or resent. Trust and approval prompts are asked in your conversation and answered with your choice. macOS/Linux; needs tmux and ocs.",
-      "version": "0.13.0",
+      "version": "0.13.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/session-flow.git",
-        "ref": "v0.13.0"
+        "ref": "v0.13.1"
       },
       "homepage": "https://github.com/leeguooooo/session-flow",
       "skills": [
@@ -364,12 +364,12 @@
     {
       "name": "bitwarden-use",
       "description": "Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.",
-      "version": "0.12.7",
+      "version": "0.12.8",
       "category": "security",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/bitwarden-use.git",
-        "ref": "v0.12.7"
+        "ref": "v0.12.8"
       },
       "homepage": "https://github.com/leeguooooo/bitwarden-use",
       "skills": [
