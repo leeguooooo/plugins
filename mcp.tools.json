@@ -1,0 +1,18 @@
+{
+  "server": "use",
+  "bin": "use",
+  "json_flag": "--json",
+  "tools": [
+    {
+      "name": "use_doctor",
+      "argv": [
+        "doctor"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
