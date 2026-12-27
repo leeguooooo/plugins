@@ -21,6 +21,14 @@ class ManagerTests(unittest.TestCase):
     def test_use_copies_stay_identical(self):
         root=Path(__file__).resolve().parents[1]/'plugins'
         self.assertEqual((root/'use-family/scripts/use.py').read_bytes(),(root/'use-manager/scripts/use.py').read_bytes())
+    def test_ocs_version_pin_uses_published_platform_names(self):
+        for os_name in ('Darwin','Linux'):
+            for machine,arch in [('arm64','arm64'),('aarch64','arm64'),('x86_64','x64'),('amd64','x64')]:
+                with self.subTest(os=os_name,machine=machine), patch.object(u.platform,'system',return_value=os_name), patch.object(u.platform,'machine',return_value=machine):
+                    self.assertEqual(u.member_asset('ocs'),f'ocs-{os_name.lower()}-{arch}.tar.gz')
+        with patch.object(u.platform,'system',return_value='Windows'):
+            with self.assertRaises(ValueError): u.member_asset('ocs')
+
     def test_host_alias_and_explicit_override(self):
         with patch.dict(os.environ,{'AGENT_HOST':'grok','USE_HOSTS':''}):
             self.assertEqual(u.active_hosts(),['grok'])
@@ -781,9 +789,9 @@ class ManagerTests(unittest.TestCase):
     def test_colors_only_on_request_or_terminal(self):
         rows=[dict(name='mail-use',channel='cli',status='updated',before='1.0.0',after='2.0.0'),
               dict(name='wechat-use',channel='cli',status='failed',exitCode=2,reason='owner command failed; see private upgrade log')]
-        for env,colored in (({'FORCE_COLOR':'1'},True),({'FORCE_COLOR':'1','NO_COLOR':'1'},False),({},False)):
+        for env,colored in (({'FORCE_COLOR':'1'},True),({'FORCE_COLOR':'1','NO_COLOR':'1'},False),({'FORCE_COLOR':'1','TERM':'dumb'},False),({},False)):
             out=io.StringIO()
-            with patch.dict(os.environ,env),contextlib.redirect_stdout(out):
+            with patch.dict(os.environ,{'TERM':'xterm',**env}),contextlib.redirect_stdout(out):
                 if 'NO_COLOR' not in env:os.environ.pop('NO_COLOR',None)
                 if not env:os.environ.pop('FORCE_COLOR',None)
                 u.print_report({'items':rows})
