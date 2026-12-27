@@ -1,7 +1,7 @@
 {
   "schema": "../../manifest.v1.json",
   "name": "mail-use",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -12,7 +12,7 @@
   "install": {
     "type": "github-release",
     "repo": "leeguooooo/mail-use",
-    "tag": "v4.1.0",
+    "tag": "v4.1.1",
     "bin": "mail-use",
     "checksumSuffix": ".sha256"
   },

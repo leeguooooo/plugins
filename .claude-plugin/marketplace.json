@@ -167,12 +167,12 @@
     {
       "name": "mail-use",
       "description": "Email for AI agents — read, search, send and triage Gmail / QQ / 163 / any IMAP from the CLI or MCP. Part of the *-use family.",
-      "version": "4.1.0",
+      "version": "4.1.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/mail-use.git",
-        "ref": "v4.1.0"
+        "ref": "v4.1.1"
       },
       "homepage": "https://github.com/leeguooooo/mail-use",
       "skills": [
