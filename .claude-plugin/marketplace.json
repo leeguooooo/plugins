@@ -364,12 +364,12 @@
     {
       "name": "bitwarden-use",
       "description": "Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.",
-      "version": "0.12.8",
+      "version": "0.12.9",
       "category": "security",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/bitwarden-use.git",
-        "ref": "v0.12.8"
+        "ref": "v0.12.9"
       },
       "homepage": "https://github.com/leeguooooo/bitwarden-use",
       "skills": [
