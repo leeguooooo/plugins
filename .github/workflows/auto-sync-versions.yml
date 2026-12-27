@@ -18,7 +18,7 @@ name: Marketplace maintenance
 #      SKILL.md in the source repo — a repo restructure that breaks an entry
 #      turns the run red instead of shipping an empty plugin.
 #   4. New-repo detection: a public leeguooooo/*-use repo not yet listed
-#      here opens a checklist issue (deduped).
+#      here opens a checklist issue once a stable release contains a skill.
 
 on:
   schedule:
@@ -231,6 +231,11 @@ jobs:
             -q '.[] | select(.private == false and .archived == false) | .name' | grep -- '-use$' || true)
           for repo in $all_use; do
             if ! echo "$listed" | grep -qx "$repo"; then
+              candidate=$(python3 scripts/marketplace_candidate.py "$repo")
+              if [ "$candidate" != ready ]; then
+                echo "waiting for a released skill: $repo"
+                continue
+              fi
               title="Add $repo to the marketplace"
               if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')" ]; then
                 gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$(printf 'New public \`*-use\` repo detected: https://github.com/leeguooooo/%s\n\nChecklist:\n- [ ] Repo has a SKILL.md (root, or skills/<name>/)\n- [ ] Add an entry to .claude-plugin/marketplace.json with the version. If the repo has .claude-plugin/plugin.json, set strict:true and leave skills out (plugin.json defines them; declaring both stops it loading). Otherwise set strict:false with the skills path\n- [ ] README section regenerates automatically on the next maintenance run\n' "$repo")"
