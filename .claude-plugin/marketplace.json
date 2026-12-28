@@ -23,12 +23,12 @@
     {
       "name": "claude-statusbar",
       "description": "Claude Code status-line monitor with 5h/7d usage, reset timers, per-segment colors and a macOS HUD. Optional cached network observations and local custom-endpoint notices preserve unknown and last-known states without predicting account suspension. cs doctor links to IP Check and Thermo for explicit detailed checks. Install the cs CLI through GitHub Release binaries.",
-      "version": "3.56.6",
+      "version": "3.57.1",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/claude-code-usage-bar.git",
-        "ref": "v3.56.6"
+        "ref": "v3.57.1"
       },
       "homepage": "https://github.com/leeguooooo/claude-code-usage-bar",
       "license": "MIT"
@@ -304,12 +304,12 @@
     {
       "name": "memory-use",
       "description": "Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/memory-use.git",
-        "ref": "v0.10.0"
+        "ref": "v0.10.1"
       },
       "homepage": "https://github.com/leeguooooo/memory-use",
       "skills": [
