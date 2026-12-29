@@ -154,6 +154,7 @@ TEXT={
     'help_status':('show installed versions and recorded state as JSON','以 JSON 显示已安装版本和记录状态'),
     'help_auto':('enable, disable or inspect daily background upgrades','开启、关闭或查看每日后台升级'),
     'help_hours':('minimum hours between automatic attempts (default: 24)','自动升级的最短间隔小时数（默认 24）'),
+    'help_agents':('also add the plugin to Claude Code and Codex on this computer, so that they know the tool','顺便把插件加进这台电脑上的 Claude Code 和 Codex，让它们会用'),
     'help_members':("the members' own daily update checks instead of the schedule",'管各工具自己每天的更新检查，不动后台任务'),
     'help_uninstall':('remove one family tool: command, skill, plugins and background service; your data stays','卸载一个家族工具：命令、技能、插件和后台服务，你的数据留下'),
     'help_uninstall_name':('family member to remove, e.g. mail-use','要卸载的成员，例如 mail-use'),
@@ -829,6 +830,41 @@ def pinned_member(name,wanted,rollback=False):
                 else: dest.unlink()
                 raise
     return dict(name=name,status='installed',path=str(dest),version=wanted,sha256=checksum[0],asset=url)
+
+
+MARKET='leeguooooo-plugins'
+
+
+def give_to_agents(name):
+    # Many owner installers bring only the command. Without the skill an agent never learns that it is there,
+    # so each agent program on this computer gets the member's plugin through its own plugin command.
+    rows=[]
+    def attempt(host,known,add_market,add_plugin):
+        if (HOME/HOSTS[host]['skills']/name/'SKILL.md').is_file(): return dict(host=host,status='current')
+        exe=shutil.which(host)
+        if not exe: return None
+        try:
+            has,markets=known(exe)
+            if has: return dict(host=host,status='current')
+            steps=([] if markets else [add_market])+[add_plugin]
+        except (OSError,ValueError,RuntimeError): return dict(host=host,status='failed',reason='its plugins could not be read')
+        for argv in steps:
+            code,text=run([exe]+argv,timeout=180)
+            write_log(f'\n{datetime.datetime.now().isoformat()} plugin {host} {name}\n{text}')
+            if code: return dict(host=host,status='failed',reason='the plugin could not be added; see private upgrade log')
+        return dict(host=host,status='installed')
+    def claude(exe):
+        markets=read(HOME/HOSTS['claude']['home']/'plugins/known_marketplaces.json')
+        return any(e['key'].split('@')[0]==name for e in plugin_entries()),MARKET in markets
+    def codex(exe):
+        if any(e['name']==name for e in codex_entries()): return True,True
+        code,text=run([exe,'plugin','marketplace','list','--json'],timeout=30)
+        if code: raise RuntimeError('unreadable')
+        return False,any(m.get('name')==MARKET for m in json.loads(text).get('marketplaces',[]))
+    spec=name+'@'+MARKET
+    rows=[attempt('claude',claude,['plugin','marketplace','add','leeguooooo/plugins'],['plugin','install',spec,'--scope','user']),
+          attempt('codex',codex,['plugin','marketplace','add','leeguooooo/plugins'],['plugin','add',spec])]
+    return [r for r in rows if r]
 
 
 def install_members(names,rollback=False):
@@ -2073,6 +2109,7 @@ def main(argv=None):
     commands=parser.add_subparsers(dest='command',required=True)
     ins=commands.add_parser('install',help=tr('help_install'))
     ins.add_argument('names',nargs='*',help=tr('help_install_names'))
+    ins.add_argument('--agents',action='store_true',help=tr('help_agents'))
     ins.add_argument('--local',action='store_true',help=tr('help_local'))
     ins.add_argument('--auto',action='store_true',help=tr('help_auto_flag')); ins.add_argument('--json',action='store_true',help=tr('help_json'))
     for action in ('unpin','rollback'):
@@ -2115,7 +2152,11 @@ def main(argv=None):
             code=0 if result['ok'] else 2
         elif args.command=='install' and args.names:
             if args.local or args.auto: raise RuntimeError('--local/--auto install the manager; pass member names without them')
-            with lock(): result=install_members(args.names)
+            with lock():
+                result=install_members(args.names)
+                if args.agents:
+                    for i in result['items']:
+                        if i['status']!='failed': i['agents']=give_to_agents(i['name'])
             code=0 if result['ok'] else 2
         elif args.command=='install':
             if args.local: latest,content=VERSION,SCRIPT.read_bytes()

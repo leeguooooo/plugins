@@ -39,7 +39,8 @@ macOS schedule rewrites its file without restarting the loaded job. Scheduling s
 `install.sh` (the line doctor.sh prints) and reads the CLI back from PATH; an installed CLI is left
 alone. When a member's plugin is installed but its CLI is missing, the use-family session-start check
 names this command; the agent still asks the user before running it, since an installer writes to
-their machine. `use install profile-use` installs its skill, since it has no command. POSIX only; on Windows run the member's `install.ps1`. While another process holds
+their machine. `use install profile-use` installs its skill, since it has no command. With `--agents` it also adds the member's plugin to Claude Code and Codex when they are on this
+computer and do not have the skill yet; each result is listed under `agents`. POSIX only; on Windows run the member's `install.ps1`. While another process holds
 the install or upgrade lock, `use` exits 75 and the session-start hooks stay silent.
 
 The default terminal output shows one live progress line, then a summary grouped by tool.

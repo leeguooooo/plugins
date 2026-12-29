@@ -355,6 +355,19 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(u.install_members(['profile-use'])['items'][0]['status'],'current')
         self.assertEqual(ran.call_count,1)
 
+    def test_install_can_tell_the_agents(self):
+        calls=[]
+        def run(argv,cwd=None,timeout=240):
+            calls.append([Path(argv[0]).name]+list(argv[1:])); return 0,'{"marketplaces":[{"name":"leeguooooo-plugins"}]}' if 'list' in argv else ''
+        with patch.object(u,'run',side_effect=run),patch.object(u,'plugin_entries',return_value=[]),patch.object(u.shutil,'which',side_effect=lambda n:'/x/'+n):
+            rows=u.give_to_agents('mail-use')
+            self.assertEqual([(r['host'],r['status']) for r in rows],[('claude','installed'),('codex','installed')])
+            self.assertEqual(calls,[['claude','plugin','marketplace','add','leeguooooo/plugins'],['claude','plugin','install','mail-use@leeguooooo-plugins','--scope','user'],
+                ['codex','plugin','marketplace','list','--json'],['codex','plugin','add','mail-use@leeguooooo-plugins']])
+            for h in ('claude','codex'): (self.root/f'.{h}/skills/mail-use').mkdir(parents=True);(self.root/f'.{h}/skills/mail-use/SKILL.md').touch()
+            self.assertEqual({r['status'] for r in u.give_to_agents('mail-use')},{'current'})
+        with patch.object(u.shutil,'which',return_value=None): self.assertEqual(u.give_to_agents('ocs'),[])
+
     def member(self):
         # A mail-use install the way its own installer leaves it, inside the temporary home.
         import plistlib
