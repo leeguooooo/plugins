@@ -252,11 +252,12 @@ def fetch(url):
 
 def release():
     url='https://api.github.com/repos/leeguooooo/plugins/releases/latest'
-    if shutil.which('gh'):
-        code,text=run(['gh','api','repos/leeguooooo/plugins/releases/latest'],timeout=30)
-        if code: raise RuntimeError('Cannot read the use release metadata')
-        data=json.loads(text)
-    else: data=json.loads(fetch(url))
+    # gh helps with the rate limit. One that is not signed in answers nothing, and this is public.
+    code,text=run(['gh','api','repos/leeguooooo/plugins/releases/latest'],timeout=30) if shutil.which('gh') else (1,'')
+    if code:
+        try: text=fetch(url)
+        except OSError: raise RuntimeError('Cannot read the use release metadata')
+    data=json.loads(text)
     match=re.fullmatch(r'use-v(\d+\.\d+\.\d+)',data.get('tag_name',''))
     if not match or data.get('draft') or data.get('prerelease'): raise RuntimeError('No stable use manager release found')
     return match.group(1),data

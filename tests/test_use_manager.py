@@ -814,6 +814,14 @@ class ManagerTests(unittest.TestCase):
         done=subprocess.run(['sh',str(broken/'scripts/bootstrap-use.sh')],env=e,capture_output=True,text=True)
         self.assertEqual(done.returncode,0);self.assertIn('could not install',done.stderr)
 
+    def test_release_is_read_without_a_signed_in_gh(self):
+        answer=b'{"tag_name":"use-v9.9.9"}'
+        for found,ran in ((None,None),('/x/gh',(4,'please run gh auth login'))):
+            with patch.object(u.shutil,'which',return_value=found),patch.object(u,'run',return_value=ran),patch.object(u,'fetch',return_value=answer):
+                self.assertEqual(u.release()[0],'9.9.9')
+        with patch.object(u.shutil,'which',return_value=None),patch.object(u,'fetch',side_effect=OSError('offline')):
+            with self.assertRaisesRegex(RuntimeError,'release metadata'): u.release()
+
     def test_release_checksum_is_required_before_install(self):
         import io,tarfile,hashlib
         blob=io.BytesIO()
