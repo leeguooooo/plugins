@@ -22,6 +22,8 @@ use doctor      # JSON: missing CLIs of installed uses, outdated CLIs, skills pe
 | `USE_PLUGIN_ROOT` | Plugin root for the bundled scripts when the host has no `CLAUDE_PLUGIN_ROOT` |
 | `USE_NO_AUTOUPDATE` | Stops `use`'s scheduled updates and use-family's session-start CLI sync. Member CLIs' own daily checks read it too, from the first release after 2026-12-25 of each member (chrome-use, chatgpt-use, discord-use and mail-use already do). Explicit `use upgrade` still runs |
 
+Hosts that show the family to people can use `use catalog --json`, `use doctor --ready --json` and `use uninstall NAME --dry-run --json`; see [use-manager.md](use-manager.md). Members should treat the file `~/.config/use-family/no-autoupdate` as `USE_NO_AUTOUPDATE`.
+
 ## Hosts
 
 - **Claude Code**: add the marketplace and install the plugins; see the [README](../README.md).

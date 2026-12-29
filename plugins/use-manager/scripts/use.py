@@ -154,6 +154,21 @@ TEXT={
     'help_status':('show installed versions and recorded state as JSON','以 JSON 显示已安装版本和记录状态'),
     'help_auto':('enable, disable or inspect daily background upgrades','开启、关闭或查看每日后台升级'),
     'help_hours':('minimum hours between automatic attempts (default: 24)','自动升级的最短间隔小时数（默认 24）'),
+    'help_agents':('also add the plugin to Claude Code and Codex on this computer, so that they know the tool','顺便把插件加进这台电脑上的 Claude Code 和 Codex，让它们会用'),
+    'help_members':("the members' own daily update checks instead of the schedule",'管各工具自己每天的更新检查，不动后台任务'),
+    'help_uninstall':('remove one family tool: command, skill, plugins and background service; your data stays','卸载一个家族工具：命令、技能、插件和后台服务，你的数据留下'),
+    'help_uninstall_name':('family member to remove, e.g. mail-use','要卸载的成员，例如 mail-use'),
+    'help_dry_run':('only list what would go and what stays','只列出会移除什么、留下什么'),
+    'help_yes':('remove without asking','不再询问，直接移除'),
+    'help_catalog':('list the family tools and what each one can do','列出家族工具和各自能做什么'),
+    'help_refresh':('fetch the list again instead of using the recent copy','重新获取名单，不用最近的副本'),
+    'help_ready':('also check whether each tool can be used now and which step is missing','再查一遍各工具现在能不能用、还差哪一步'),
+    'uninstall_plan':('Would remove','会移除'),
+    'uninstall_done':('Removed','已移除'),
+    'uninstall_keep':('Stays on this computer','留在这台电脑上'),
+    'uninstall_manual':('Left for you','要你自己处理'),
+    'uninstall_none':('{name} is not installed','{name} 没有安装'),
+    'uninstall_ask':('Remove these? [y/N] ','移除这些？[y/N] '),
     'help_action':('enable, disable or status','enable 开启，disable 关闭，status 查看'),
     'error':('Error: {message}','错误：{message}'),
 }
@@ -205,7 +220,9 @@ def human_error(message):
         'Another use upgrade is running; no second upgrade started':'已有升级任务正在运行，未重复启动',
         'Another use install is running; no second install started':'已有安装任务正在运行，未重复启动',
         'Installing family CLIs needs a POSIX shell; on Windows run the member\'s install.ps1':'补装家族 CLI 需要 POSIX shell；Windows 请运行该成员的 install.ps1',
-        'Has no CLI to install: ':'没有可安装的 CLI：',
+        'Add --dry-run to see what would go, or --yes to remove it':'加 --dry-run 先看会移除什么，或加 --yes 直接移除',
+        'The list of tools could not be fetched; check the network and try again':'取不到工具名单，请检查网络后再试',
+        'Uninstalling family members needs macOS or Linux for now':'目前只能在 macOS 或 Linux 上卸载家族工具',
         'Thermo appcast has no release version':'Thermo 更新源未提供版本',
         'Unknown family member: ':'未知的家族成员：',
         'Install use before enabling a persistent schedule':'请先安装 use，再开启后台任务',
@@ -815,6 +832,44 @@ def pinned_member(name,wanted,rollback=False):
     return dict(name=name,status='installed',path=str(dest),version=wanted,sha256=checksum[0],asset=url)
 
 
+MARKET='leeguooooo-plugins'
+
+
+def give_to_agents(name):
+    # Many owner installers bring only the command. Without the skill an agent never learns that it is there,
+    # so each agent program on this computer gets the member's plugin through its own plugin command.
+    rows=[]
+    def attempt(host,known,add_market,add_plugin):
+        if (HOME/HOSTS[host]['skills']/name/'SKILL.md').is_file(): return dict(host=host,status='current')
+        exe=shutil.which(host)
+        if not exe: return None
+        try:
+            # An older host without this command would take the words for a question to its model.
+            code,text=run([exe,'plugin','--help'],timeout=30)
+            if code or not re.search(r'(?im)^\s*usage:\s+'+host+r'\s+plugin',text): return dict(host=host,status='unsupported',reason='this version has no plugin command')
+            has,markets=known(exe)
+            if has: return dict(host=host,status='current')
+            steps=([] if markets else [add_market])+[add_plugin]
+        except (OSError,ValueError,RuntimeError): return dict(host=host,status='failed',reason='its plugins could not be read')
+        for argv in steps:
+            code,text=run([exe]+argv,timeout=180)
+            write_log(f'\n{datetime.datetime.now().isoformat()} plugin {host} {name}\n{text}')
+            if code: return dict(host=host,status='failed',reason='the plugin could not be added; see private upgrade log')
+        return dict(host=host,status='installed')
+    def claude(exe):
+        markets=read(HOME/HOSTS['claude']['home']/'plugins/known_marketplaces.json')
+        return any(e['key'].split('@')[0]==name for e in plugin_entries()),MARKET in markets
+    def codex(exe):
+        if any(e['name']==name for e in codex_entries()): return True,True
+        code,text=run([exe,'plugin','marketplace','list','--json'],timeout=30)
+        if code: raise RuntimeError('unreadable')
+        return False,any(m.get('name')==MARKET for m in json.loads(text).get('marketplaces',[]))
+    spec=name+'@'+MARKET
+    rows=[attempt('claude',claude,['plugin','marketplace','add','leeguooooo/plugins'],['plugin','install',spec,'--scope','user']),
+          attempt('codex',codex,['plugin','marketplace','add','leeguooooo/plugins'],['plugin','add',spec])]
+    return [r for r in rows if r]
+
+
 def install_members(names,rollback=False):
     # Explicit opt-in: the user asked for these tools, so run each owner's own installer (the
     # same one-liner doctor.sh prints) and read back the CLI. Already installed CLIs are left alone.
@@ -829,7 +884,6 @@ def install_members(names,rollback=False):
     names=list(requested)
     unknown=[n for n in names if n not in NAMES]
     if unknown: raise RuntimeError('Unknown family member: '+', '.join(unknown))
-    if [n for n in names if n in NO_CLI]: raise RuntimeError('Has no CLI to install: '+', '.join(n for n in names if n in NO_CLI))
     if os.name=='nt': raise RuntimeError("Installing family CLIs needs a POSIX shell; on Windows run the member's install.ps1")
     items=[]
     for name in dict.fromkeys(names):
@@ -842,7 +896,9 @@ def install_members(names,rollback=False):
         if name in PINNABLE and pin_file(name).exists():
             items.append(dict(name=name,status='pinned',version=read(pin_file(name)).get('version')))
             continue
-        if installed_cli(name): items.append(dict(name=name,status='current',path=installed_cli(name))); continue
+        # profile-use has no command: its installer brings the skill, so that is what is read back.
+        where=(lambda:next((str(p) for p in skill_paths(name) if (p/'SKILL.md').is_file()),None)) if name in NO_CLI else (lambda:installed_cli(name))
+        if where() or (name in NO_CLI and member_installed(name)): items.append(dict(name=name,status='current',path=where())); continue
         url=f'https://raw.githubusercontent.com/leeguooooo/{REPOS.get(name,name)}/main/install.sh'
         try:
             with tempfile.TemporaryDirectory(prefix='use-install-') as tmp:
@@ -850,11 +906,419 @@ def install_members(names,rollback=False):
                 code,text=run(['sh',str(script)])
         except (OSError,ValueError) as e: code,text=1,type(e).__name__
         write_log(f'\n{datetime.datetime.now().isoformat()} install {name}\n{text}')
-        path=installed_cli(name)
+        path=where()
         row=dict(name=name,status='installed' if code==0 and path else 'failed',path=path,installer=url,exitCode=code)
-        if row['status']=='failed': row['reason']=failure_reason(code,text,'cli') if code else 'installer finished but the CLI is not on PATH'
+        if row['status']=='failed': row['reason']=failure_reason(code,text,'cli') if code else 'installer finished but the skill is missing' if name in NO_CLI else 'installer finished but the CLI is not on PATH'
         items.append(row)
     return dict(ok=all(i['status']!='failed' for i in items),items=items)
+
+
+# ---- taking a member off this computer ----
+# Every member shares the same places (commands, skills, plugins, background services); these tables
+# hold only what differs. Data the user made or signed in with is never removed, only listed.
+EXTRA_COMMANDS = {
+    'chrome-use':['abs','agent-browser','agent-browser-stealth'], 'mail-use':['mailbox'],
+    'bitwarden-use':['bwu','bitwarden-use-agent'], 'thermo-use':['thermo'],
+    'iphone-use':['iphone-use-mcp'], 'memory-use':['memory-use-recall'],
+    'wechat-use':['wechat','wechatd','wechat-bridge','wechat-mcp','wechat-send-mcp','wechat-wechaty-gateway',
+        'wechat-native-owner','wechat-snapshot-validator','wechat-setup-service'],
+}
+# Program folders an owner installer creates. Nothing in them is the user's.
+PROGRAM_DIRS = {
+    'chrome-use':['~/.local/share/chrome-use/ChromeUse.app','/usr/local/share/chrome-use/ChromeUse.app'],
+    'iphone-use':['~/Applications/iPhoneUse.app'], 'motion-use':['~/.local/share/motion-use'],
+    'thermo-use':['/Applications/Thermo.app','~/Applications/Thermo.app'], 'wechat-use':['~/.local/share/wechat-use/sdk'],
+}
+SYSTEM = Path('/')  # tests point this at a temporary folder so nothing real is touched
+# What stays, by kind, so a host can say it in its own words.
+USER_DATA = {
+    'android-use':[('settings','~/.android-use')],
+    'bitwarden-use':[('vault','~/Library/Application Support/rbw*'),('vault','$XDG_CONFIG_HOME/rbw*'),('vault','~/.config/rbw*')],
+    'chatgpt-use':[('settings','~/.chatgpt-use')], 'chrome-use':[('settings','~/.chrome-use'),('settings','~/.agent-browser')],
+    'discord-use':[('accounts','~/.config/discord-use')],
+    'mail-use':[('accounts','$MAILBOX_CONFIG_DIR'),('accounts','$XDG_CONFIG_HOME/mailbox'),('accounts','~/.config/mailbox')],
+    'memory-use':[('settings','$MEMORY_USE_CONFIG_DIR'),('settings','~/.config/memory-use'),('settings','~/.local/share/memory-use')],
+    'ocs':[('settings','~/.ocs')], 'sflow':[('settings','~/.config/sflow')], 'switch-use':[('settings','~/.config/switch-use')],
+    'wechat-use':[('chats','~/.wx-rs')],
+}
+# Labels the members register themselves. Any other job that merely calls a member is the user's own work.
+SERVICE_LABELS = {
+    'chrome-use':r'com\.leeguoo\.chrome-use\b.*', 'iphone-use':r'com\.leeguoo\.iphone-use\b.*', 'mail-use':r'com\.leeguoo\.mailbox\b.*',
+    'memory-use':r'com\.(github|leeguooooo)\.memory-use\b.*', 'wechat-use':r'(ai\.wechat|com\.wechat-use)\..*',
+}
+
+
+def expand(pattern):
+    head,_,rest=pattern.partition('/')
+    if head.startswith('$'):
+        base=os.environ.get(head[1:])
+        if not base: return []
+        base=Path(base).expanduser()
+        return sorted(base.glob(rest)) if rest else [base] if base.exists() else []
+    if head=='~': return sorted(HOME.glob(rest))
+    p=SYSTEM/pattern.lstrip('/')
+    return [p] if p.exists() else []
+
+
+def under(path,roots):
+    real=os.path.realpath(path)
+    return any(real==r or real.startswith(r.rstrip(os.sep)+os.sep) for r in (os.path.realpath(x) for x in roots))
+
+
+def command_dirs():
+    found=[]
+    for d in (BIN,HOME/'.local/bin',SYSTEM/'usr/local/bin'):
+        if os.path.realpath(d) not in [os.path.realpath(f) for f in found]: found.append(d)
+    return found
+
+
+def unchanged_skill(name,path,sources):
+    # A copied folder goes only when it is exactly what an installer wrote; anything else is the user's edit.
+    if installer_marked(path): return True
+    try:
+        current=folder_hash(path)
+        known={c['hash'] for c in sources.get(name,[])}|{read(STATE/'copied-skills.json').get(str(path.resolve()),{}).get('hash')}
+        return current in known or any(copy_matches(path,c['path']) for c in sources.get(name,[]))
+    except OSError: return False
+
+
+def published_skill(name,path):
+    # Some installers copy the skill without leaving a mark: then ask the owner's repository whether every
+    # file is still what it published, for the installed version or for today's.
+    files=[p for p in sorted(path.rglob('*')) if p.is_file() and not any(part in HASH_IGNORED for part in p.relative_to(path).parts)]
+    if not files or len(files)>60 or not (path/'SKILL.md').is_file(): return False
+    exe=installed_cli(name);have=cli_version(exe) if exe else None
+    for ref in (['v'+have] if have else [])+['main']:
+        for folder in ('skills/'+name+'/',''):
+            base=f'https://raw.githubusercontent.com/leeguooooo/{REPOS.get(name,name)}/{ref}/{folder}'
+            try:
+                if all(fetch(base+urllib.request.pathname2url(str(p.relative_to(path))))==p.read_bytes() for p in [path/'SKILL.md']+files): return True
+            except (OSError,ValueError): continue
+    return False
+
+
+def checkout_work(root):
+    # Reason to keep a family checkout, or None when it holds nothing the user could miss.
+    code,text=run(['git','-C',root,'status','--porcelain','--ignored'],timeout=15)
+    if code: return 'its Git state could not be read'
+    disposable=('node_modules/','__pycache__/','.DS_Store','.venv/','.in_use')
+    if [l for l in text.splitlines() if l.strip() and not (l.startswith('!!') and l[3:].strip('"').endswith(disposable))]:
+        return 'it has local changes or files of its own'
+    code,text=run(['git','-C',root,'log','--branches','--not','--remotes','--oneline','-1'],timeout=15)
+    if code or text.strip(): return 'it has commits that were never pushed'
+    code,text=run(['git','-C',root,'stash','list'],timeout=15)
+    return 'it has stashed work' if code or text.strip() else None
+
+
+def member_services(name,commands,roots):
+    # Background jobs that start this member. Arguments can carry tokens, so only label and file are reported.
+    names=set(EXTRA_COMMANDS.get(name,[])+ALIASES.get(name,[name])); found=[]
+    own=re.compile(SERVICE_LABELS.get(name,r'com\.leeguooooo\.'+re.escape(name)+r'\b.*'))
+    real={os.path.realpath(c) for c in commands}
+    def runs_member(argv):
+        for a in argv:
+            if not os.path.isabs(a): continue
+            if a in commands or os.path.realpath(a) in real or under(a,roots): return True
+            if os.path.basename(a) in names and Path(a).parent in command_dirs(): return True
+        return False
+    if platform.system()=='Darwin':
+        for p in sorted((HOME/'Library/LaunchAgents').glob('*.plist')):
+            try: data=plistlib.loads(p.read_bytes())
+            except Exception: continue  # not ours to judge
+            argv=[str(a) for a in data.get('ProgramArguments') or [data.get('Program','')]]
+            label=str(data.get('Label') or p.stem)
+            ours=bool(own.fullmatch(label))
+            if ours or runs_member(argv): found.append(dict(kind='service',id=label,path=str(p),ours=ours))
+    elif platform.system()=='Linux':
+        for p in sorted((HOME/'.config/systemd/user').glob('*.service')):
+            try: text=p.read_text(encoding='utf-8',errors='replace')
+            except OSError: continue
+            argv=[a.strip('"') for l in re.findall(r'^ExecStart=[:@+!-]*(.*)$',text,re.M) for a in l.split()]
+            ours=p.stem==name or p.stem.startswith((name+'-','mailbox') if name=='mail-use' else name+'-')
+            if ours or runs_member(argv): found.append(dict(kind='service',id=p.name,path=str(p),ours=ours))
+    return found
+
+
+def owner_steps(name):
+    # Members that know better than we do how to stop themselves run first, while they still exist.
+    exe=installed_cli(name)
+    if name=='iphone-use':
+        script=HOME/'.iphone-use/uninstall.sh'
+        if not script.is_file(): return []
+        named=sorted(p.name for p in (HOME/'.iphone-use/instances').glob('*') if p.is_dir())
+        return [['bash',str(script),'--instance',n] for n in named]+[['bash',str(script)]]
+    if not exe: return []
+    return {'chrome-use':[[exe,'extension','uninstall','--json']],'bitwarden-use':[[exe,'stop-agent']],
+            'wechat-use':[[exe,'daemon','stop']]}.get(name,[])
+
+
+def removal(name):
+    items=[];manual=[];seen=set()
+    roots=[BASE/name]+[p for d in PROGRAM_DIRS.get(name,[]) for p in expand(d)]
+    if name=='iphone-use': roots.append(HOME/'.iphone-use')
+    writable=lambda p:os.access(p.parent,os.W_OK)
+    main=ALIASES.get(name,[name]);commands=[];main_dirs=set();gone=[]
+    if name not in NO_CLI:
+        for d in command_dirs():
+            for n in dict.fromkeys([name]+main+EXTRA_COMMANDS.get(name,[])):
+                p=d/n
+                if not os.path.lexists(p) or p.is_dir(): continue
+                if n==name: main_dirs.add(d)
+                # A second name such as agent-browser may belong to another program: it goes only when it is a link
+                # to this member, or a helper the owner installer writes beside the command.
+                elif p.is_symlink():
+                    if not under(p,roots+gone): continue
+                elif d not in main_dirs or not (n.startswith(name) or name=='wechat-use'): continue
+                gone.append(p);commands.append(str(p))
+                (items if writable(p) else manual).append(dict(kind='command',path=str(p),**({} if writable(p) else dict(reason='needs administrator rights'))))
+        active=installed_cli(name)
+        for p in ([active]+shadowed_clis(name,active)) if active else []:
+            place=lambda x:(os.path.realpath(Path(x).parent),Path(x).name)
+            if place(p) not in [place(c) for c in commands] and not under(p,roots): manual.append(dict(kind='command',path=str(p),reason='installed another way'))
+    services=member_services(name,commands,roots)
+    for s in services:
+        if s.pop('ours'): items.insert(0,s)
+        else: manual.append(dict(s,reason='a background job of your own uses it'))
+    sources=canonical_sources([name]) if name!='use-family' else {}
+    for h in HOSTS:
+        p=HOME/HOSTS[h]['skills']/name
+        if not os.path.lexists(p): continue
+        place=str(Path(os.path.realpath(p.parent))/name)
+        if place in seen: continue
+        seen.add(place)
+        if p.is_symlink(): items.append(dict(kind='skill',path=str(p),host=h))
+        elif (p/'.git').exists():
+            why=checkout_work(p)
+            (manual if why else items).append(dict(kind='skill',path=str(p),host=h,**(dict(reason=why) if why else {})))
+        elif unchanged_skill(name,p,sources) or published_skill(name,p): items.append(dict(kind='skill',path=str(p),host=h))
+        else: manual.append(dict(kind='skill',path=str(p),host=h,reason='it may hold changes of yours'))
+    try: plugins=[e for e in plugin_entries() if e['key'].split('@')[0]==name]
+    except RuntimeError as e: plugins=[];manual.append(dict(kind='plugin',id=name,host='claude',reason=str(e)))
+    for e in plugins:
+        row=dict(kind='plugin',id=e['key'],host='claude',scope=e.get('scope','user'),**({'project':e['projectPath']} if e.get('projectPath') else {}))
+        (items if shutil.which('claude') else manual).append(row if shutil.which('claude') else dict(row,reason='Claude CLI not installed'))
+    try:
+        for e in codex_entries():
+            if e['name']==name: items.append(dict(kind='plugin',id=e['pluginId'],host='codex'))
+    except (OSError,ValueError,RuntimeError): manual.append(dict(kind='plugin',id=name,host='codex',reason='Codex plugins could not be read'))
+    for d in PROGRAM_DIRS.get(name,[]):
+        for p in expand(d):
+            kind='app' if p.suffix=='.app' else 'files'
+            (items if writable(p) else manual).append(dict(kind=kind,path=str(p),**({} if writable(p) else dict(reason='needs administrator rights'))))
+    if name=='iphone-use' and (HOME/'.iphone-use/uninstall.sh').is_file(): items.append(dict(kind='files',path=str(HOME/'.iphone-use'),owner=True))
+    if (BASE/name).is_dir():
+        why=checkout_work(BASE/name) if (BASE/name/'.git').exists() else 'it is not a checkout this manager made'
+        (manual if why else items).append(dict(kind='checkout',path=str(BASE/name),**(dict(reason=why) if why else {})))
+    if name in PINNABLE and pin_file(name).exists(): items.append(dict(kind='pin',path=str(pin_file(name))))
+    if name=='chrome-use' and items: manual.append(dict(kind='browser-extension',id='knfcmbamhjmaonkfnjhldjedeobeafmk',url='chrome://extensions/?id=knfcmbamhjmaonkfnjhldjedeobeafmk',reason='only Chrome can remove it'))
+    if name=='iphone-use' and items: manual.append(dict(kind='phone-app',id='iphone-use',reason='the helper app on the phone is deleted on the phone'))
+    return items,manual
+
+
+def kept_data(name):
+    rows=[];seen=set()
+    patterns=list(USER_DATA.get(name,[]))
+    if name=='profile-use': patterns=[('profile',f.rsplit('/',1)[0]) for i in SETUP[name] for f in i['files']]
+    if name=='memory-use' and (exe:=installed_cli(name)):
+        code,text=run([exe,'path'],timeout=15)
+        lines=[l.strip() for l in text.splitlines() if l.strip().startswith('/')] if code==0 else []
+        if lines and Path(lines[-1]).is_dir(): rows.append(dict(kind='notes',path=lines[-1])); seen.add(os.path.realpath(lines[-1]))
+    for kind,pattern in patterns:
+        for p in expand(pattern):
+            if os.path.realpath(p) in seen: continue
+            seen.add(os.path.realpath(p)); rows.append(dict(kind=kind,path=str(p)))
+    return rows
+
+
+def drop(path):
+    p=Path(path)
+    if p.is_symlink() or p.is_file(): p.unlink()
+    elif p.exists(): shutil.rmtree(p)
+
+
+def remove_item(name,item):
+    kind=item['kind']
+    if kind=='service':
+        p=Path(item['path'])
+        if platform.system()=='Darwin': run(['launchctl','bootout',f'gui/{os.getuid()}/{item["id"]}'],timeout=30)
+        else: run(['systemctl','--user','disable','--now',item['id']],timeout=30)
+        # Moved aside, not deleted: it holds choices (address, interval) the user may want back.
+        kept=STATE/'removed'/name; kept.mkdir(parents=True,exist_ok=True)
+        shutil.move(str(p),str(kept/p.name)); item['backup']=str(kept/p.name)
+    elif kind=='plugin':
+        exe=shutil.which(item['host'])
+        if not exe: raise RuntimeError(item['host']+' CLI not installed')
+        argv=[exe,'plugin','uninstall',item['id'],'--scope',item['scope'],'--keep-data'] if item['host']=='claude' else [exe,'plugin','remove',item['id']]
+        cwd=item.get('project')
+        if cwd and not Path(cwd).is_dir(): raise RuntimeError('its project folder is gone')
+        code,text=run(argv,cwd,timeout=90)
+        write_log(f'\n{datetime.datetime.now().isoformat()} uninstall {name}\n{text}')
+        if code: raise RuntimeError('the host could not remove the plugin; see private upgrade log')
+    else: drop(item['path'])
+
+
+def uninstall(name,dry):
+    if name not in NAMES: raise RuntimeError('Unknown family member: '+name)
+    if os.name=='nt': raise RuntimeError('Uninstalling family members needs macOS or Linux for now')
+    items,manual=removal(name);keep=kept_data(name)
+    flows=HOME/'.iphone-use/flows'
+    if name=='iphone-use' and flows.is_dir() and any(flows.iterdir()):
+        keep.append(dict(kind='flows',path=str(flows if dry else STATE/'kept/iphone-use-flows')))
+    result=dict(ok=True,name=name,dryRun=dry,installed=bool(items),items=items,keep=keep,manual=manual)
+    if dry or not items:
+        for i in items: i['status']='planned'
+        return result
+    with lock():
+        if name=='iphone-use' and flows.is_dir() and any(flows.iterdir()):
+            shutil.copytree(flows,STATE/'kept/iphone-use-flows',dirs_exist_ok=True)
+        for argv in owner_steps(name):
+            code,text=run(argv,timeout=180)
+            write_log(f'\n{datetime.datetime.now().isoformat()} uninstall {name}\n{text}')
+            # iphone-use's script owns its daemons and state; if it refuses, nothing else may be pulled from under it.
+            if code and name=='iphone-use':
+                for i in items: i['status']='kept'
+                return dict(result,ok=False,error='iphone-use could not stop itself; nothing else was removed, see private upgrade log')
+        for item in items:
+            try:
+                if item['kind']!='plugin' and not os.path.lexists(item['path']): item['status']='removed'; continue
+                if item.get('owner'): item.update(status='failed',reason='left behind by its own uninstaller'); continue
+                remove_item(name,item); item['status']='removed'
+            except (OSError,RuntimeError,shutil.Error) as e: item.update(status='failed',reason=str(e) if isinstance(e,RuntimeError) else type(e).__name__)
+    result['ok']=all(i['status']=='removed' for i in items)
+    return result
+
+
+def print_removal(report):
+    if not report['installed'] and not report['manual']: print(tr('uninstall_none',name=report['name'])); return
+    where=lambda i:home_path(i.get('path') or i.get('url') or i.get('id',''))+(' ('+i['host']+')' if i.get('host') else '')
+    for title,rows in ((tr('uninstall_plan' if report['dryRun'] else 'uninstall_done'),report['items']),(tr('uninstall_keep'),report['keep']),(tr('uninstall_manual'),report['manual'])):
+        if not rows: continue
+        print(paint(title,'bold'))
+        for i in rows:
+            bad=i.get('status')=='failed'
+            print('  '+paint('✗ ' if bad else '· ','red' if bad else 'dim')+where(i)+('  '+paint(i['reason'],'dim') if i.get('reason') else ''))
+    if report.get('error'): print(paint(report['error'],'red'))
+
+
+# ---- is it usable, and what is missing ----
+def member_installed(name):
+    if name not in NO_CLI: return bool(installed_cli(name))
+    try: plugins=plugin_versions()
+    except RuntimeError: plugins={}
+    return name in plugins or any((p/'SKILL.md').is_file() for p in skill_paths(name))
+
+
+def probe_json(argv):
+    code,text=run(argv,timeout=25)
+    start=text.find('{')
+    try: data=json.JSONDecoder().raw_decode(text[start:])[0] if start>=0 else {}
+    except ValueError: data={}
+    return code,data if isinstance(data,dict) else {}
+
+
+def missing_step(name):
+    # Only read-only commands. Returns the next step for the user, '' when usable, None when it cannot be told.
+    exe=installed_cli(name)
+    if name=='chrome-use':
+        code,data=probe_json([exe,'extension','status','--json'])
+        data=data.get('data',data)
+        if data.get('connectedProfiles'): return ''
+        if code or not data: return None
+        return 'open-chrome' if data.get('chromeExtension') else 'extension'
+    todo=setup_required([name])
+    if name=='iphone-use':
+        if todo: return 'pair-phone'
+        return 'connect-phone' if run([exe,'status'],timeout=25)[0] else ''
+    if name=='android-use':
+        code,data=probe_json([exe,'doctor'])
+        if not isinstance(data.get('devices'),list): return None
+        rows=[d for d in data['devices'] if isinstance(d,dict)]
+        if any(d.get('state')=='device' and not d.get('problem') for d in rows): return ''
+        return 'allow-phone' if rows else 'connect-phone'
+    if name=='bitwarden-use':
+        if todo: return 'account'
+        return 'unlock' if run([exe,'unlocked'],timeout=15)[0] else ''
+    if todo: return {'mail-use':'account','discord-use':'account','wechat-use':'activate','memory-use':'notes','profile-use':'profile'}.get(name,'setup')
+    return ''
+
+
+def readiness(names):
+    from concurrent.futures import ThreadPoolExecutor
+    def one(name):
+        if not member_installed(name): return dict(name=name,installed=False,ready=False,step='install')
+        step=missing_step(name);exe=None if name in NO_CLI else installed_cli(name)
+        row=dict(name=name,installed=True,version=cli_version(exe) if exe else None,ready=None if step is None else step=='')
+        if step: row['step']=step
+        command=next((i['command'] for i in setup_required([name]) if i.get('command')),None)
+        if step and command: row['command']=command
+        return row
+    if not names: return []
+    with ThreadPoolExecutor(max_workers=min(8,len(names))) as pool: return list(pool.map(one,names))
+
+
+# ---- what the family can do, for hosts that show it ----
+CATALOG_URL='https://raw.githubusercontent.com/leeguooooo/plugins/main/'
+
+
+def published(url,cache,refresh=False,hours=6):
+    # The published file, a recent copy, or the last copy when the network is away.
+    old=read(cache)
+    if old.get('data') and not refresh and 0<=time.time()-old.get('at',0)<hours*3600: return old['data']
+    try:
+        data=json.loads(fetch(url).decode('utf-8'))
+        if not isinstance(data,dict): raise ValueError('not an object')
+        save(cache,dict(at=time.time(),data=data)); return data
+    except (OSError,ValueError):
+        if old.get('data'): return old['data']
+        raise RuntimeError('The list of tools could not be fetched; check the network and try again')
+
+
+def machine():
+    arch={'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}.get(platform.machine().lower(),platform.machine().lower())
+    return {'Darwin':'darwin','Linux':'linux','Windows':'win32'}.get(platform.system(),platform.system().lower())+'-'+arch
+
+
+def lacking(name):
+    # Things the installer cannot bring along itself.
+    if name=='iphone-use' and platform.system()=='Darwin' and not (Path('/Applications/Xcode.app').is_dir() or list(Path('/Applications').glob('Xcode*.app'))): return ['xcode']
+    return []
+
+
+def catalog(names,refresh=False):
+    unknown=set(names)-set(NAMES)
+    if unknown: raise RuntimeError('Unknown family member: '+', '.join(sorted(unknown)))
+    local=os.environ.get('USE_CATALOG_DIR')
+    get=(lambda f:read(Path(local)/f)) if local else (lambda f:published(CATALOG_URL+f,STATE/'published'/f,refresh))
+    shown=get('showcase.json');manifests={p['name']:p for p in get('catalog.json').get('plugins',[]) if isinstance(p,dict) and p.get('name')}
+    rows=[];here=machine()
+    for tool in shown.get('tools',[]):
+        name=tool.get('name') if isinstance(tool,dict) else None
+        if name not in NAMES or (names and name not in names): continue
+        m=manifests.get(name,{});repo=REPOS.get(name,name)
+        row=dict(tool,version=m.get('version'),license=m.get('license'),source='https://github.com/leeguooooo/'+repo,
+            supported=here in m.get('platforms',[here]),lacking=lacking(name),installed=member_installed(name))
+        if m.get('commercial') is False: row['commercial']=False
+        if names:
+            # The longer page (comparison, clip, things to try) belongs to the member's own repository.
+            try: row['page']=read(Path(local)/'pages'/(name+'.json')) if local else published(f'https://raw.githubusercontent.com/leeguooooo/{repo}/main/use-page.json',STATE/'published/pages'/(name+'.json'),refresh)
+            except RuntimeError: row['page']={}
+        rows.append(row)
+    return dict(ok=True,groups=shown.get('groups',[]),tools=rows)
+
+
+# Members check for their own new version once a day. This file is the durable form of
+# USE_NO_AUTOUPDATE for all of them; the schedule of use auto is a separate, explicit choice.
+def members_off_file():
+    return Path(os.environ.get('XDG_CONFIG_HOME') or HOME/'.config')/'use-family/no-autoupdate'
+
+
+def members_auto(on):
+    p=members_off_file()
+    if on: p.unlink(missing_ok=True)
+    else:
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text('Members of the use family do not update themselves while this file exists.\nTurn it back on: use auto enable --members\n',encoding='utf-8')
+    return dict(ok=True,members=not p.exists())
 
 
 def busy():
@@ -1600,12 +2064,13 @@ def schedule(kind,enable):
 
 
 def auto(args):
+    if getattr(args,'members',False) and args.action!='status': return members_auto(args.action=='enable')
     config=read(CONFIG)
     if args.action=='status':
         kind=platform.system()
         query=['launchctl','print',f'gui/{os.getuid()}/com.leeguooooo.use-upgrade'] if kind=='Darwin' else ['systemctl','--user','is-enabled','use-upgrade.timer'] if kind=='Linux' else ['schtasks','/Query','/TN','UseFamilyUpgrade'] if kind=='Windows' else []
         registered=bool(query) and run(query,timeout=10)[0]==0
-        return dict(config=config,busy=busy(),registered=registered,lastAttempt=read(STATE/'last-attempt.json'),lastRun=read(STATE/'last-report.json'),scheduler='hourly trigger; upgrades at most every configured interval')
+        return dict(config=config,members=not members_off_file().exists(),busy=busy(),registered=registered,lastAttempt=read(STATE/'last-attempt.json'),lastRun=read(STATE/'last-report.json'),scheduler='hourly trigger; upgrades at most every configured interval')
     if args.action=='enable':
         if SCRIPT != INSTALL/'use.py': raise RuntimeError('Install use before enabling a persistent schedule')
         # Persist consent before RunAtLoad starts; roll back on registration failure.
@@ -1647,6 +2112,7 @@ def main(argv=None):
     commands=parser.add_subparsers(dest='command',required=True)
     ins=commands.add_parser('install',help=tr('help_install'))
     ins.add_argument('names',nargs='*',help=tr('help_install_names'))
+    ins.add_argument('--agents',action='store_true',help=tr('help_agents'))
     ins.add_argument('--local',action='store_true',help=tr('help_local'))
     ins.add_argument('--auto',action='store_true',help=tr('help_auto_flag')); ins.add_argument('--json',action='store_true',help=tr('help_json'))
     for action in ('unpin','rollback'):
@@ -1664,11 +2130,17 @@ def main(argv=None):
     rp.add_argument('--json',action='store_true',help=tr('help_json'));rp.add_argument('--verbose',action='store_true',help=tr('help_verbose'))
     rp.add_argument('--manager',action='store_true',help=tr('help_manager_report'))
     st=commands.add_parser('status',help=tr('help_status'));st.add_argument('--json',action='store_true',help=tr('help_json'))
-    dr=commands.add_parser('doctor',help='Report missing CLIs and linked skills per agent host');dr.add_argument('names',nargs='*');dr.add_argument('--json',action='store_true',help=tr('help_json'))
+    dr=commands.add_parser('doctor',help='Report missing CLIs and linked skills per agent host');dr.add_argument('names',nargs='*');dr.add_argument('--ready',action='store_true',help=tr('help_ready'));dr.add_argument('--json',action='store_true',help=tr('help_json'))
     bs=commands.add_parser('bootstrap',help='Link installed skills into every detected agent host');bs.add_argument('--json',action='store_true',help=tr('help_json'))
     pl=commands.add_parser('plugins',help='List installed family plugin versions');pl.add_argument('--json',action='store_true',help=tr('help_json'))
     au=commands.add_parser('auto',help=tr('help_auto'))
     au.add_argument('action',choices=['enable','disable','status'],help=tr('help_action'))
+    au.add_argument('--members',action='store_true',help=tr('help_members'))
+    un=commands.add_parser('uninstall',help=tr('help_uninstall'),description=tr('help_uninstall'))
+    un.add_argument('name',help=tr('help_uninstall_name'));un.add_argument('--dry-run',action='store_true',help=tr('help_dry_run'))
+    un.add_argument('--yes','-y',action='store_true',help=tr('help_yes'));un.add_argument('--json',action='store_true',help=tr('help_json'))
+    ct=commands.add_parser('catalog',help=tr('help_catalog'),description=tr('help_catalog'))
+    ct.add_argument('names',nargs='*',help=tr('help_names'));ct.add_argument('--refresh',action='store_true',help=tr('help_refresh'));ct.add_argument('--json',action='store_true',help=tr('help_json'))
     au.add_argument('--hours',type=int,default=24,help=tr('help_hours'));au.add_argument('--json',action='store_true',help=tr('help_json'))
     args=parser.parse_args(remaining)
     try:
@@ -1683,7 +2155,11 @@ def main(argv=None):
             code=0 if result['ok'] else 2
         elif args.command=='install' and args.names:
             if args.local or args.auto: raise RuntimeError('--local/--auto install the manager; pass member names without them')
-            with lock(): result=install_members(args.names)
+            with lock():
+                result=install_members(args.names)
+                if args.agents:
+                    for i in result['items']:
+                        if i['status']!='failed': i['agents']=give_to_agents(i['name'])
             code=0 if result['ok'] else 2
         elif args.command=='install':
             if args.local: latest,content=VERSION,SCRIPT.read_bytes()
@@ -1706,7 +2182,22 @@ def main(argv=None):
             else:
                 result,code=manager_upgrade(args)
                 if not args.json:args.hint_upgrade=True
-        elif args.command=='doctor': result=doctor(args.names or None); code=0 if result['ok'] else 2
+        elif args.command=='doctor':
+            result=doctor(args.names or None); code=0 if result['ok'] else 2
+            if args.ready: result['readiness']=readiness(args.names or picked_members())
+        elif args.command=='uninstall':
+            if not (args.dry_run or args.yes):
+                if args.json or not sys.stdin.isatty(): raise RuntimeError('Add --dry-run to see what would go, or --yes to remove it')
+                plan=uninstall(args.name,True); print_removal(plan)
+                if not plan['installed'] or input(tr('uninstall_ask')).strip().lower() not in ('y','yes'): return 0
+            result=uninstall(args.name,args.dry_run); code=0 if result['ok'] else 2
+            if not args.json: print_removal(result); return code
+        elif args.command=='catalog':
+            result=catalog(args.names,args.refresh); code=0
+            if not args.json:
+                lang='zh' if UI_LANG=='zh' else 'en'
+                for tool in result['tools']: print(paint(tool['name'].ljust(15),'bold')+(tool.get('title') or {}).get(lang,''))
+                return 0
         elif args.command=='bootstrap': result=bootstrap(); code=0
         elif args.command=='plugins':
             result=plugin_versions()

@@ -78,7 +78,27 @@ def catalog():
     return {"version": 1, "plugins": result}
 
 
+def check_showcase():
+    """showcase.json is written by hand: every member once, every sentence in four languages."""
+    data = json.loads(Path("showcase.json").read_text())
+    names = [tool["name"] for tool in data["tools"]]
+    if sorted(names) != sorted(_use.NAMES):
+        raise SystemExit(f"showcase.json and the family differ: {sorted(set(names) ^ set(_use.NAMES))}")
+    groups = {group["id"] for group in data["groups"]}
+    for tool in data["tools"]:
+        if tool["group"] not in groups or not tool["installs"]:
+            raise SystemExit(f"showcase.json: {tool['name']} has an unknown group or installs nothing")
+    said = [group["title"] for group in data["groups"]]
+    for tool in data["tools"]:
+        said += [tool["title"], tool["line"], *tool.get("sees", []), *tool.get("asks", [])]
+        said += [tool["needs"]] if "needs" in tool else []
+    for text in said:
+        if set(text) != {"zh", "en", "ja", "es"} or not all(text.values()):
+            raise SystemExit(f"showcase.json: missing a language in {text}")
+
+
 if __name__ == "__main__":
+    check_showcase()
     output = Path("catalog.json")
     content = json.dumps(catalog(), indent=2, ensure_ascii=False) + "\n"
     if "--validate" in sys.argv:
