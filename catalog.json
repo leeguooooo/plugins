@@ -49,7 +49,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "chrome-use",
-      "version": "1.7.9",
+      "version": "1.7.10",
       "license": "Apache-2.0",
       "platforms": [
         "darwin-arm64",
@@ -61,7 +61,7 @@
       "install": {
         "type": "github-release",
         "repo": "leeguooooo/chrome-use",
-        "tag": "v1.7.9",
+        "tag": "v1.7.10",
         "bin": "chrome-use",
         "checksumSuffix": ".sha256"
       },
