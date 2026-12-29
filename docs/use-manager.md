@@ -39,7 +39,7 @@ macOS schedule rewrites its file without restarting the loaded job. Scheduling s
 `install.sh` (the line doctor.sh prints) and reads the CLI back from PATH; an installed CLI is left
 alone. When a member's plugin is installed but its CLI is missing, the use-family session-start check
 names this command; the agent still asks the user before running it, since an installer writes to
-their machine. POSIX only; on Windows run the member's `install.ps1`. While another process holds
+their machine. `use install profile-use` installs its skill, since it has no command. POSIX only; on Windows run the member's `install.ps1`. While another process holds
 the install or upgrade lock, `use` exits 75 and the session-start hooks stay silent.
 
 The default terminal output shows one live progress line, then a summary grouped by tool.
@@ -119,6 +119,48 @@ to PATH if it is not already there. Installing the manager does not enable a sch
 The trusted use-family plugin and Git skill installer can install this small manager locally;
 unknown executables are preserved, and an older plugin bootstrap never downgrades it.
 
+## Removing a tool
+
+```sh
+use uninstall mail-use --dry-run          # what would go, what stays, what is left for you
+use uninstall mail-use                    # shows the same list, then asks
+use uninstall mail-use --yes --json       # for hosts that asked the user themselves
+```
+
+It removes the command, skill links, Claude and Codex plugins, background service and program files of
+one member. It never removes what the user made or signed in with: mail accounts, vault login, profile,
+notes repository, WeChat data and settings stay, and `keep` says where they are. Saved iphone-use flows
+are copied to the state folder first, because its own uninstaller clears `~/.iphone-use`. The files of removed
+background services go to `removed/<name>` in the state folder instead of being deleted.
+
+Left alone and listed under `manual`: copied skills that differ from what the tool published, checkouts with local changes or unpushed
+commits, copies installed another way, files that need administrator rights, and the user's own background jobs
+that call the tool. The Chrome extension and the helper app on an iPhone can only be removed there.
+If iphone-use refuses to stop, nothing else is removed. macOS and Linux only for now.
+
+`--json` returns `ok`, `dryRun`, `installed`, `items` (`kind`, `path` or `id`, `status` of
+`planned`, `removed`, `failed` or `kept`), `keep` and `manual`. Exit 75 means another install or upgrade is running.
+
+## Can it be used now?
+
+```sh
+use doctor --ready --json chrome-use iphone-use
+```
+
+adds `readiness`: for each member `installed`, `version`, `ready` and, when something is missing, `step`
+(`install`, `extension`, `open-chrome`, `pair-phone`, `connect-phone`, `allow-phone`, `account`, `unlock`,
+`activate`, `notes`, `profile`, `setup`) and the `command` that does it. `ready: null` means the tool could not be asked.
+It runs the members' own read-only checks. For mail-use, discord-use, memory-use, profile-use and wechat-use it
+only sees that the setup exists, so an expired login does not show up.
+
+## The list for hosts that show it
+
+`use catalog --json` returns the members in the order to show them, with a title and one line in Chinese, English,
+Japanese and Spanish, icon, colours, what each can see, what it installs, what it needs first, and whether
+this computer can run it. The words live in [showcase.json](../showcase.json). `use catalog chrome-use --json` adds `page`,
+the longer page (comparison, clip, things to try) from `use-page.json` in that tool's own repository; it is empty until the
+tool publishes one. Answers are kept for six hours, and the last copy is used when the network is away.
+
 ## Daily automatic upgrades
 
 ```sh
@@ -132,6 +174,11 @@ use auto disable
 manager attempts upgrades at most once per configured interval. No agent session needs to
 be open. macOS runs once when first registered; Linux/Windows use their next trigger. A
 registered timer does not prove that upgrades succeeded: inspect the last report.
+
+Members also check for their own new version once a day. `use auto disable --members` writes
+`~/.config/use-family/no-autoupdate` (under `XDG_CONFIG_HOME` when set), the durable form of `USE_NO_AUTOUPDATE` for
+every member; `use auto enable --members` removes it. It does not touch the schedule above. A member honours the file
+once its own release reads it; until then set the variable where the member runs.
 
 Automatic upgrades are opt-in. `CI`, `USE_NO_AUTOUPDATE`, `USE_NO_AUTO_UPGRADE` and per-member variables such as
 `MAIL_USE_NO_AUTO_UPGRADE` suppress automatic actions when present in the worker's environment.

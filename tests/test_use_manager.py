@@ -113,7 +113,7 @@ class ManagerTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name).resolve()
         self.patches=[]
-        for key,value in dict(HOME=self.root,STATE=self.root/'state',CONFIG=self.root/'state/config.json',BASE=self.root/'family',INSTALL=self.root/'install',BIN=self.root/'bin',CODEX_READBACK_TRIES=1).items():
+        for key,value in dict(HOME=self.root,STATE=self.root/'state',CONFIG=self.root/'state/config.json',BASE=self.root/'family',INSTALL=self.root/'install',BIN=self.root/'bin',SYSTEM=self.root/'system',CODEX_READBACK_TRIES=1).items():
             p=patch.object(u,key,value);p.start();self.addCleanup(p.stop)
         patcher=patch.object(u,'codex_entries',return_value=[]);patcher.start();self.addCleanup(patcher.stop)
         patcher=patch.object(u,'canonical_sources',return_value={});patcher.start();self.addCleanup(patcher.stop)
@@ -346,7 +346,118 @@ class ManagerTests(unittest.TestCase):
             result=u.install_members(['sflow'])
         self.assertFalse(result['ok']);self.assertEqual(result['items'][0]['installer'],'https://raw.githubusercontent.com/leeguooooo/session-flow/main/install.sh')
         with self.assertRaisesRegex(RuntimeError,'Unknown'):u.install_members(['nope'])
-        with self.assertRaisesRegex(RuntimeError,'no CLI'):u.install_members(['profile-use'])
+
+    def test_install_a_member_that_is_only_a_skill(self):
+        def run(argv,cwd=None,timeout=240):
+            (self.root/'family/profile-use').mkdir(parents=True);(self.root/'family/profile-use/SKILL.md').touch(); return 0,'ok'
+        with patch.object(u,'fetch',return_value=b'echo'),patch.object(u,'run',side_effect=run) as ran:
+            self.assertEqual(u.install_members(['profile-use'])['items'][0]['status'],'installed')
+            self.assertEqual(u.install_members(['profile-use'])['items'][0]['status'],'current')
+        self.assertEqual(ran.call_count,1)
+
+    def member(self):
+        # A mail-use install the way its own installer leaves it, inside the temporary home.
+        import plistlib
+        r=self.root
+        for d in ('bin','.agents/skills','.claude/skills/mail-use','.config/mailbox','Library/LaunchAgents','.config/systemd/user'): (r/d).mkdir(parents=True)
+        (r/'bin/mail-use').write_text('x');(r/'bin/mail-use').chmod(0o755);(r/'bin/mailbox').symlink_to(r/'bin/mail-use')
+        (r/'.agents/skills/mail-use').symlink_to(r/'family/mail-use')
+        (r/'.claude/skills/mail-use/SKILL.md').write_text('my own edits')
+        (r/'.config/mailbox/auth.json').write_text('{}')
+        for label in ('com.leeguoo.mailbox.test','com.leeguoo.my-backup'):
+            (r/f'Library/LaunchAgents/{label}.plist').write_bytes(plistlib.dumps(dict(Label=label,ProgramArguments=[str(r/'bin/mail-use'),'--token','s3cret'])))
+        self.ran=[];self.published=b'as published'
+        p=patch.object(u,'fetch',side_effect=lambda url:self.published);p.start();self.addCleanup(p.stop)
+        def run(argv,cwd=None,timeout=240):
+            if '--version' not in argv: self.ran.append([str(a) for a in argv])
+            return 0,''
+        for p in (patch.object(u,'run',side_effect=run),patch.object(u.platform,'system',return_value='Darwin'),patch.object(u,'plugin_entries',return_value=[]),patch.object(u,'shadowed_clis',return_value=[]),
+                  patch.object(u,'installed_cli',side_effect=lambda n:str(r/'bin'/n) if (r/'bin'/n).exists() else None)):
+            p.start();self.addCleanup(p.stop)
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_lists_first_and_changes_nothing(self):
+        self.member();before=sorted(str(p) for p in self.root.rglob('*'))
+        plan=u.uninstall('mail-use',True)
+        self.assertEqual([i['kind'] for i in plan['items']],['service','command','command','skill'])
+        self.assertEqual([k['kind'] for k in plan['keep']],['accounts'])
+        self.assertEqual({(m['kind'],m['reason']) for m in plan['manual']},{('service','a background job of your own uses it'),('skill','it may hold changes of yours')})
+        self.assertNotIn('s3cret',json.dumps(plan))
+        self.assertEqual(sorted(str(p) for p in self.root.rglob('*')),before)
+        self.assertEqual(self.ran,[])
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_removes_the_tool_and_keeps_the_user(self):
+        self.member();r=self.root
+        done=u.uninstall('mail-use',False)
+        self.assertTrue(done['ok'],done)
+        for gone in ('bin/mail-use','bin/mailbox','.agents/skills/mail-use','Library/LaunchAgents/com.leeguoo.mailbox.test.plist'): self.assertFalse(os.path.lexists(r/gone),gone)
+        for stays in ('.config/mailbox/auth.json','.claude/skills/mail-use/SKILL.md','Library/LaunchAgents/com.leeguoo.my-backup.plist','state/removed/mail-use/com.leeguoo.mailbox.test.plist'): self.assertTrue((r/stays).exists(),stays)
+        self.assertEqual([a[:2] for a in self.ran],[['launchctl','bootout']])
+        self.assertFalse(u.uninstall('mail-use',False)['installed'])
+        with self.assertRaisesRegex(RuntimeError,'Unknown'): u.uninstall('shikigami',True)
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_takes_a_copied_skill_that_is_still_as_published(self):
+        self.member();copy=self.root/'.claude/skills/mail-use/SKILL.md'
+        copy.write_bytes(self.published)
+        self.assertTrue(u.uninstall('mail-use',False)['ok']);self.assertFalse(copy.parent.exists())
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_leaves_programs_that_only_share_a_name(self):
+        self.member();r=self.root
+        (r/'bin/chrome-use').write_text('x');(r/'bin/agent-browser').write_text('another program')
+        (r/'elsewhere').write_text('x');(r/'bin/abs').symlink_to(r/'elsewhere')
+        self.assertTrue(u.uninstall('chrome-use',False)['ok'])
+        self.assertFalse((r/'bin/chrome-use').exists())
+        self.assertTrue((r/'bin/agent-browser').exists() and (r/'bin/abs').is_symlink())
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_stops_when_iphone_use_refuses(self):
+        self.member();r=self.root
+        (r/'.iphone-use/flows/app').mkdir(parents=True);(r/'.iphone-use/uninstall.sh').write_text('exit 1')
+        (r/'bin/iphone-use').write_text('x')
+        with patch.object(u,'run',return_value=(1,'refused')): done=u.uninstall('iphone-use',False)
+        self.assertFalse(done['ok']);self.assertEqual({i['status'] for i in done['items']},{'kept'})
+        self.assertTrue((r/'bin/iphone-use').exists() and (r/'state/kept/iphone-use-flows/app').is_dir())
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_keeps_a_checkout_with_work_in_it(self):
+        self.member();repo=self.root/'family/mail-use';repo.mkdir(parents=True)
+        for out,why in (('?? notes.md\n','it has local changes or files of its own'),('!! .env\n','it has local changes or files of its own'),('!! node_modules/\n',None)):
+            with patch.object(u,'run',side_effect=lambda argv,*a,**k:(0,out if 'status' in argv else '')): self.assertEqual(u.checkout_work(repo),why)
+        with patch.object(u,'run',side_effect=lambda argv,*a,**k:(0,'abc commit' if 'log' in argv else '')): self.assertIn('never pushed',u.checkout_work(repo))
+
+    def test_uninstall_asks_for_a_decision(self):
+        out=io.StringIO()
+        with contextlib.redirect_stdout(out): self.assertEqual(u.main(['uninstall','mail-use','--json']),2)
+        self.assertIn('--dry-run',out.getvalue())
+
+    def test_readiness_names_the_next_step(self):
+        answers={'extension':'{"data":{"connectedProfiles":[],"chromeExtension":null}}','doctor':'{"devices":[{"state":"unauthorized","problem":"x"}]}'}
+        def run(argv,cwd=None,timeout=240): return 0,next((v for k,v in answers.items() if k in argv),'1.2.3')
+        with patch.object(u,'run',side_effect=run),patch.object(u,'installed_cli',side_effect=lambda n:None if n=='ocs' else '/x/'+n):
+            rows={r['name']:(r['ready'],r.get('step')) for r in u.readiness(['chrome-use','android-use','mail-use','ocs'])}
+            self.assertEqual(rows,{'chrome-use':(False,'extension'),'android-use':(False,'allow-phone'),'mail-use':(False,'account'),'ocs':(False,'install')})
+            answers['extension']='{"data":{"connectedProfiles":[{"id":"1"}]}}'
+            self.assertEqual(u.readiness(['chrome-use'])[0]['ready'],True)
+            answers['extension']='not json'
+            self.assertIsNone(u.readiness(['chrome-use'])[0]['ready'])
+
+    def test_catalog_uses_the_last_copy_without_a_network(self):
+        def fetch(url): return (REPO/url.rsplit('/',1)[1]).read_bytes() if 'use-page' not in url else b'{"tries":[]}'
+        with patch.object(u,'fetch',side_effect=fetch),patch.object(u,'installed_cli',return_value=None):
+            first=u.catalog(['chrome-use'])
+        self.assertEqual([t['name'] for t in first['tools']],['chrome-use']);self.assertEqual(first['tools'][0]['page'],{'tries':[]})
+        with patch.object(u,'fetch',side_effect=OSError),patch.object(u,'installed_cli',return_value=None):
+            self.assertEqual(len(u.catalog([],refresh=True)['tools']),len(u.NAMES))
+            with patch.object(u,'STATE',self.root/'other'),self.assertRaisesRegex(RuntimeError,'network'): u.catalog([])
+
+    def test_members_switch_is_separate_from_the_schedule(self):
+        with patch.dict(os.environ,{'XDG_CONFIG_HOME':str(self.root/'cfg')}),patch.object(u,'schedule') as schedule:
+            u.auto(SimpleNamespace(action='disable',members=True,hours=24));self.assertTrue(u.members_off_file().is_file())
+            u.auto(SimpleNamespace(action='enable',members=True,hours=24));self.assertFalse(u.members_off_file().exists())
+        schedule.assert_not_called();self.assertFalse(u.CONFIG.exists())
 
     @unittest.skipIf(os.name=='nt','POSIX CLI only')
     def test_pinned_install(self):
