@@ -356,8 +356,9 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(ran.call_count,1)
 
     def test_install_can_tell_the_agents(self):
-        calls=[]
+        calls=[];usage='Usage: %s plugin [options]'
         def run(argv,cwd=None,timeout=240):
+            if '--help' in argv: return 0,usage%Path(argv[0]).name
             calls.append([Path(argv[0]).name]+list(argv[1:])); return 0,'{"marketplaces":[{"name":"leeguooooo-plugins"}]}' if 'list' in argv else ''
         with patch.object(u,'run',side_effect=run),patch.object(u,'plugin_entries',return_value=[]),patch.object(u.shutil,'which',side_effect=lambda n:'/x/'+n):
             rows=u.give_to_agents('mail-use')
@@ -367,6 +368,11 @@ class ManagerTests(unittest.TestCase):
             for h in ('claude','codex'): (self.root/f'.{h}/skills/mail-use').mkdir(parents=True);(self.root/f'.{h}/skills/mail-use/SKILL.md').touch()
             self.assertEqual({r['status'] for r in u.give_to_agents('mail-use')},{'current'})
         with patch.object(u.shutil,'which',return_value=None): self.assertEqual(u.give_to_agents('ocs'),[])
+        # An old host takes "plugin" for a prompt: nothing more is run there.
+        calls.clear();usage='Usage: %s [options] [command] [prompt]'
+        with patch.object(u,'run',side_effect=run),patch.object(u.shutil,'which',side_effect=lambda n:'/x/'+n):
+            self.assertEqual({r['status'] for r in u.give_to_agents('ocs')},{'unsupported'})
+        self.assertEqual(calls,[])
 
     def member(self):
         # A mail-use install the way its own installer leaves it, inside the temporary home.

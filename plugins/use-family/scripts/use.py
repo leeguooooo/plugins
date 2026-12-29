@@ -844,6 +844,9 @@ def give_to_agents(name):
         exe=shutil.which(host)
         if not exe: return None
         try:
+            # An older host without this command would take the words for a question to its model.
+            code,text=run([exe,'plugin','--help'],timeout=30)
+            if code or not re.search(r'(?im)^\s*usage:\s+'+host+r'\s+plugin',text): return dict(host=host,status='unsupported',reason='this version has no plugin command')
             has,markets=known(exe)
             if has: return dict(host=host,status='current')
             steps=([] if markets else [add_market])+[add_plugin]
