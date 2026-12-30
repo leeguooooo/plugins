@@ -20,7 +20,7 @@ The commands follow brew/apt: `update` refreshes the manager, `upgrade` upgrades
 (0.17 to 0.23 had them the other way round; see below.)
 
 `use upgrade` upgrades only installed family CLIs, clean Git skill checkouts and installed
-Claude/Codex family plugins. It also upgrades `shikigami` and `lark-cli-ext` when they are installed:
+Claude/Codex family plugins. It also upgrades `shikigami` and `lark-use` (formerly `lark-cli-ext`, both names work) when they are installed:
 CLI-only tools that follow the same `upgrade` convention but are not family members, so
 `use doctor`, `use install` and the installers never list or install them. `use update` separately updates the manager itself. `use upgrade` does not bulk-install
 missing family members. Each CLI keeps ownership of its installer, app and skill refresh.
