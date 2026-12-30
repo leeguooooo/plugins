@@ -528,7 +528,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "ocs",
-      "version": "0.9.57",
+      "version": "0.9.58",
       "license": "MIT",
       "platforms": [
         "darwin-arm64"
@@ -536,7 +536,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/open-cross-session",
-        "tag": "v0.9.57"
+        "tag": "v0.9.58"
       },
       "skills": [
         "./skills/ocs"
@@ -606,7 +606,7 @@
     {
       "schema": "./manifest.v1.json",
       "name": "wechat-use",
-      "version": "1.19.49",
+      "version": "1.19.50",
       "license": "LicenseRef-wechat-use-Non-Commercial-Learning",
       "platforms": [
         "darwin-arm64"
@@ -614,7 +614,7 @@
       "install": {
         "type": "github-tag",
         "repo": "leeguooooo/wechat-use",
-        "tag": "v1.19.49"
+        "tag": "v1.19.50"
       },
       "skills": [
         "./"
