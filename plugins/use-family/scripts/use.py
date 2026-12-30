@@ -26,13 +26,15 @@ MARKER = '# use-family managed CLI'
 NAMES = 'android-use chrome-use cookie-use iphone-use mail-use wechat-use discord-use profile-use bitwarden-use chatgpt-use image-use memory-use ocs sflow message-use paste-use motion-use thermo-use switch-use'.split()
 # Plugins that carry the manager itself; they follow the use-family upgrade target.
 MANAGER_PLUGINS = ['use-family','use-manager']
-ALIASES = {'thermo-use':['thermo-use','thermo'], 'bitwarden-use':['bitwarden-use','bwu']}
+ALIASES = {'thermo-use':['thermo-use','thermo'], 'bitwarden-use':['bitwarden-use','bwu'], 'lark-use':['lark-use','lark-cli-ext']}
 # Owner repos whose name differs from the member; profile-use ships inside its skill, no CLI to install.
 REPOS = {'ocs':'open-cross-session','sflow':'session-flow'}
 NO_CLI = ['profile-use']
 # CLI-only tools by the same author that follow the upgrade convention but are not family members:
 # use upgrade upgrades them when installed and never installs them; doctor and install ignore them.
-COMPANIONS = ['shikigami','lark-cli-ext']
+COMPANIONS = ['shikigami','lark-use']
+# Former names. They still work as arguments and in <NAME>_NO_AUTO_UPGRADE, also in scheduler contexts saved before the rename.
+RENAMED = {'lark-cli-ext':'lark-use'}
 # Exit code when another process holds the lock: startup hooks treat it as nothing to do.
 LOCK_BUSY = 75
 HOME = Path.home()
@@ -377,7 +379,7 @@ def github_auth():
 def env():
     e = dict(os.environ, USE_NO_UPDATE_CHECK='1', USE_MANAGER_RUNNING='1', GIT_TERMINAL_PROMPT='0')
     for key,value in UPGRADE_AUTH.items():e.setdefault(key,value)
-    for n in NAMES+COMPANIONS: e[n.upper().replace('-','_')+'_NO_UPDATE_CHECK']='1'
+    for n in NAMES+COMPANIONS+list(RENAMED): e[n.upper().replace('-','_')+'_NO_UPDATE_CHECK']='1'
     return e
 
 
@@ -484,6 +486,10 @@ def shadowed_clis(name,active):
             if real in seen: continue
             seen.add(real);found.append(other)
     return found
+
+
+def auto_upgrade_off(name):
+    return any(os.environ.get(n.upper().replace('-','_')+'_NO_AUTO_UPGRADE') for n in [name]+[old for old,new in RENAMED.items() if new==name])
 
 
 def installed_cli(name):
@@ -1699,8 +1705,8 @@ def upgrade(args):
     with lock(),github_auth():
         progress(report,tr('scan'))
         if automatic: save(STATE/'last-attempt.json',{'at':time.time()})
-        names=list(args.names) if args.names else NAMES+COMPANIONS+['use-family']
-        if automatic: names=[n for n in names if not os.environ.get(n.upper().replace('-','_')+'_NO_AUTO_UPGRADE')]
+        names=list(dict.fromkeys(RENAMED.get(n,n) for n in args.names)) if args.names else NAMES+COMPANIONS+['use-family']
+        if automatic: names=[n for n in names if not auto_upgrade_off(n)]
         initial_plugins=plugin_entries()  # reject a corrupt registry before touching any tool
         try: inventory=initial_codex=codex_entries()
         except (OSError,ValueError,RuntimeError) as err:
@@ -1720,7 +1726,7 @@ def upgrade(args):
         for name in names:
             progress(report,tr('check_tool' if args.check else 'upgrade_tool',name=name))
             if automatic and not read(CONFIG).get('enabled'): break
-            if automatic and os.environ.get(name.upper().replace('-','_')+'_NO_AUTO_UPGRADE'): continue
+            if automatic and auto_upgrade_off(name): continue
             if name=='thermo-use':
                 skill_installed=any((p/'SKILL.md').is_file() for p in skill_paths(name))
                 if installed_cli(name) or thermo_version() or skill_installed or any(e['key'].split('@')[0]==name for e in initial_plugins) or any(e['name']==name for e in initial_codex): thermo_upgrade(report,args.check)
@@ -1928,7 +1934,7 @@ def print_report(report,verbose=False):
     items=report.get('items',[])
     if report.get('skipped'):
         print({'not due':tr('not_due'),'automatic upgrades disabled':tr('disabled')}.get(report['skipped'],report['skipped'])); return
-    known=set(NAMES+COMPANIONS+['use-family','use'])
+    known=set(NAMES+COMPANIONS+list(RENAMED)+['use-family','use'])
     tools={tool_name(i) for i in items if tool_name(i) in known}
     changes={}
     wanted='available' if report.get('check') else 'updated'
@@ -2022,7 +2028,7 @@ def schedule(kind,enable):
     label='com.leeguooooo.use-upgrade'
     context=STATE/'scheduler-context.json'
     values=dict(USE_MANAGER_STATE=str(STATE),USE_MANAGER_HOME=str(INSTALL),USE_MANAGER_BIN=str(BIN),USE_FAMILY_DIR=str(BASE),PATH=os.environ.get('PATH',''))
-    for key in ['USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE']+[n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+['use-family']]:
+    for key in ['USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE']+[n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+list(RENAMED)+['use-family']]:
         if os.environ.get(key): values[key]='1'
     command=([str(BIN/'use')] if kind in ('Darwin','Linux') else [sys.executable,str(SCRIPT)])+['upgrade','--automatic','--json','--context',str(context)]
     if kind=='Darwin':
@@ -2089,7 +2095,7 @@ def auto(args):
 def apply_context(file):
     global STATE,CONFIG,INSTALL,BIN,BASE
     data=read(Path(file))
-    keys={'USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR','PATH','USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE'}|{n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+['use-family']}
+    keys={'USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR','PATH','USE_NO_AUTO_UPGRADE','USE_NO_AUTOUPDATE'}|{n.upper().replace('-','_')+'_NO_AUTO_UPGRADE' for n in NAMES+COMPANIONS+list(RENAMED)+['use-family']}
     if not isinstance(data,dict) or set(data)-keys: raise RuntimeError('Invalid scheduler context')
     for key in ('USE_MANAGER_STATE','USE_MANAGER_HOME','USE_MANAGER_BIN','USE_FAMILY_DIR'):
         if not isinstance(data.get(key),str) or not Path(data[key]).is_absolute(): raise RuntimeError('Scheduler context requires absolute manager paths')

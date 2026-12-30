@@ -69,13 +69,36 @@ class ManagerTests(unittest.TestCase):
         self.assertIn('chrome-use',result['available'])
         self.assertNotIn('ocs',result['available'])
     def test_companions_are_updated_but_never_family_members(self):
-        self.assertEqual(u.COMPANIONS,['shikigami','lark-cli-ext'])
+        self.assertEqual(u.COMPANIONS,['shikigami','lark-use'])
         for name in u.COMPANIONS: self.assertNotIn(name,u.NAMES)
         e=u.env()
-        self.assertEqual(e['SHIKIGAMI_NO_UPDATE_CHECK'],'1'); self.assertEqual(e['LARK_CLI_EXT_NO_UPDATE_CHECK'],'1')
+        self.assertEqual(e['SHIKIGAMI_NO_UPDATE_CHECK'],'1'); self.assertEqual(e['LARK_USE_NO_UPDATE_CHECK'],'1'); self.assertEqual(e['LARK_CLI_EXT_NO_UPDATE_CHECK'],'1')
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'USE_HOSTS':'agents'}), patch.object(u,'STATE',Path(tmp)), patch.object(u,'HOME',Path(tmp)), patch.object(u,'BASE',Path(tmp)/'fam'), patch.object(u,'installed_cli',lambda n:'/x/'+n if n=='shikigami' else None):
             result=u.doctor()
         self.assertNotIn('shikigami',result['available']+result['missing'])
+    def test_lark_use_is_found_under_its_old_command(self):
+        for present,want in (({'lark-cli-ext'},'/x/lark-cli-ext'),({'lark-cli-ext','lark-use'},'/x/lark-use'),(set(),None)):
+            with patch.object(u.shutil,'which',lambda n,have=present:'/x/'+n if n in have else None):
+                self.assertEqual(u.installed_cli('lark-use'),want)
+    def test_old_lark_name_still_opts_out_and_loads_from_a_saved_context(self):
+        for key in ('LARK_USE_NO_AUTO_UPGRADE','LARK_CLI_EXT_NO_AUTO_UPGRADE'):
+            with patch.dict(os.environ,{key:'1'}):
+                self.assertTrue(u.auto_upgrade_off('lark-use')); self.assertFalse(u.auto_upgrade_off('shikigami'))
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ), patch.multiple(u,STATE=u.STATE,CONFIG=u.CONFIG,INSTALL=u.INSTALL,BIN=u.BIN,BASE=u.BASE):
+            context=Path(tmp)/'context.json'
+            context.write_text(json.dumps(dict(USE_MANAGER_STATE=tmp,USE_MANAGER_HOME=tmp,USE_MANAGER_BIN=tmp,USE_FAMILY_DIR=tmp,PATH=os.environ['PATH'],LARK_CLI_EXT_NO_AUTO_UPGRADE='1')))
+            u.apply_context(context)
+            self.assertTrue(u.auto_upgrade_off('lark-use'))
+    def test_old_lark_name_is_accepted_by_upgrade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin=Path(tmp)/'bin'; bin.mkdir()
+            old=bin/'lark-cli-ext'
+            old.write_text('#!/bin/sh\ncase "$1 $2" in "upgrade --check") echo "lark-cli-ext 0.5.1 -> 0.6.0";; "--version ") echo 0.5.1;; *) echo "  upgrade";; esac\n'); old.chmod(0o755)
+            env={k:v for k,v in os.environ.items() if not k.startswith(('USE_','CLAUDE'))}
+            env.update(HOME=tmp,PATH=f'{bin}:/usr/bin:/bin',USE_MANAGER_STATE=str(Path(tmp)/'state'),USE_HOSTS='agents')
+            out=subprocess.run([sys.executable,u.__file__,'upgrade','lark-cli-ext','--check','--json'],env=env,capture_output=True,text=True,timeout=120)
+            rows=[i for i in json.loads(out.stdout)['items'] if i.get('channel')=='cli']
+            self.assertEqual([(i['name'],i['status'],i['before'],i['target']) for i in rows],[('lark-use','available','0.5.1','0.6.0')],out.stderr)
     def test_unknown_host_is_refused(self):
         with patch.dict(os.environ,{'USE_HOSTS':'nope'}), self.assertRaises(RuntimeError): u.active_hosts()
     def test_plugin_versions_picks_newest_family_entry(self):
