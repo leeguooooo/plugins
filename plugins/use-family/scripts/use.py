@@ -252,13 +252,25 @@ def fetch(url):
     with urllib.request.urlopen(request,timeout=30) as response: return response.read()
 
 
+def linked_release():
+    # The API answers 60 times an hour for everybody behind one address. The web page of the latest release has no such
+    # limit, and the address it leads to ends in the tag.
+    page='https://github.com/leeguooooo/plugins/releases/'
+    request=urllib.request.Request(page+'latest',headers={'User-Agent':'use-family/'+VERSION})
+    with urllib.request.urlopen(request,timeout=30) as response: tag=response.geturl().rsplit('/',1)[-1]
+    names=(tag+'.tar.gz',tag+'.tar.gz.sha256')
+    return dict(tag_name=tag,assets=[dict(name=n,browser_download_url=page+'download/'+tag+'/'+n) for n in names])
+
+
 def release():
     url='https://api.github.com/repos/leeguooooo/plugins/releases/latest'
     # gh helps with the rate limit. One that is not signed in answers nothing, and this is public.
     code,text=run(['gh','api','repos/leeguooooo/plugins/releases/latest'],timeout=30) if shutil.which('gh') else (1,'')
     if code:
         try: text=fetch(url)
-        except OSError: raise RuntimeError('Cannot read the use release metadata')
+        except OSError:
+            try: text=json.dumps(linked_release())
+            except OSError: raise RuntimeError('Cannot read the use release metadata')
     data=json.loads(text)
     match=re.fullmatch(r'use-v(\d+\.\d+\.\d+)',data.get('tag_name',''))
     if not match or data.get('draft') or data.get('prerelease'): raise RuntimeError('No stable use manager release found')
