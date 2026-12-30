@@ -29,6 +29,7 @@ HOSTS = {
 OTHER = {
     "cookie-use": (MAC, ["local browser"], "high"),
     "message-use": (MAC, ["macOS Messages"], "high"),
+    "reminders-use": (MAC, ["macOS 14", "Reminders permission"], "high"),
     "paste-use": (MAC + ["win32-x64"], ["clipboard"], "high"),
     "switch-use": (["darwin-arm64", "linux-x64", "linux-arm64"], ["paired Switch"], "high"),
     "thermo-use": (MAC, ["Thermo.app"], "high"),

@@ -13,7 +13,7 @@ plugin_root=${USE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}
 ROOT=${plugin_root:+$plugin_root/scripts}
 ROOT=${ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
 
-names="android-use chrome-use cookie-use iphone-use mail-use wechat-use discord-use chatgpt-use memory-use ocs sflow message-use image-use paste-use motion-use switch-use"
+names="android-use chrome-use cookie-use iphone-use mail-use wechat-use discord-use chatgpt-use memory-use ocs sflow message-use reminders-use image-use paste-use motion-use switch-use"
 
 # "<name> <plugin version>" for each installed plugin of the family (newest install per name)
 installed=$(python3 "$ROOT/use.py" plugins 2>/dev/null | while read -r name version; do
