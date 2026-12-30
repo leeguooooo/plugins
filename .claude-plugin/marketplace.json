@@ -207,12 +207,12 @@
     {
       "name": "reminders-use",
       "description": "Apple Reminders for AI agents — add, find, change and complete to-dos, and see what you ticked off, rescheduled or deleted (提醒事项、待办). Writes only to lists it made until you open another in its own window; the same key never makes a second to-do. EventKit only, one permission in its own name. macOS.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/reminders-use.git",
-        "ref": "v0.1.0"
+        "ref": "v0.2.0"
       },
       "homepage": "https://github.com/leeguooooo/reminders-use",
       "skills": [
