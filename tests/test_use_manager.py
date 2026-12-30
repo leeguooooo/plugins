@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 REPO=Path(__file__).resolve().parents[1]
 SOURCE=REPO/'plugins/use-manager/scripts/use.py'
@@ -862,7 +862,14 @@ class ManagerTests(unittest.TestCase):
             with patch.object(u.shutil,'which',return_value=found),patch.object(u,'run',return_value=ran),patch.object(u,'fetch',return_value=answer):
                 self.assertEqual(u.release()[0],'9.9.9')
         with patch.object(u.shutil,'which',return_value=None),patch.object(u,'fetch',side_effect=OSError('offline')):
-            with self.assertRaisesRegex(RuntimeError,'release metadata'): u.release()
+            with patch.object(u.urllib.request,'urlopen',side_effect=OSError('offline')),self.assertRaisesRegex(RuntimeError,'release metadata'): u.release()
+
+    def test_release_is_found_without_the_api(self):
+        page=MagicMock(); page.__enter__.return_value.geturl.return_value='https://github.com/leeguooooo/plugins/releases/tag/use-v9.9.9'
+        with patch.object(u.shutil,'which',return_value=None),patch.object(u,'fetch',side_effect=OSError('403 rate limit exceeded')),patch.object(u.urllib.request,'urlopen',return_value=page):
+            version,data=u.release()
+        self.assertEqual(version,'9.9.9')
+        self.assertEqual([a['browser_download_url'] for a in data['assets']],['https://github.com/leeguooooo/plugins/releases/download/use-v9.9.9/use-v9.9.9.tar.gz'+x for x in ('','.sha256')])
 
     def test_release_checksum_is_required_before_install(self):
         import io,tarfile,hashlib
