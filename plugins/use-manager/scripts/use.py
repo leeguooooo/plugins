@@ -928,6 +928,7 @@ EXTRA_COMMANDS = {
 PROGRAM_DIRS = {
     'chrome-use':['~/.local/share/chrome-use/ChromeUse.app','/usr/local/share/chrome-use/ChromeUse.app'],
     'iphone-use':['~/Applications/iPhoneUse.app'], 'motion-use':['~/.local/share/motion-use'],
+    'reminders-use':['~/Library/Application Support/reminders-use'],
     'thermo-use':['/Applications/Thermo.app','~/Applications/Thermo.app'], 'wechat-use':['~/.local/share/wechat-use/sdk'],
 }
 SYSTEM = Path('/')  # tests point this at a temporary folder so nothing real is touched
@@ -939,7 +940,7 @@ USER_DATA = {
     'discord-use':[('accounts','~/.config/discord-use')],
     'mail-use':[('accounts','$MAILBOX_CONFIG_DIR'),('accounts','$XDG_CONFIG_HOME/mailbox'),('accounts','~/.config/mailbox')],
     'memory-use':[('settings','$MEMORY_USE_CONFIG_DIR'),('settings','~/.config/memory-use'),('settings','~/.local/share/memory-use')],
-    'ocs':[('settings','~/.ocs')], 'sflow':[('settings','~/.config/sflow')], 'switch-use':[('settings','~/.config/switch-use')],
+    'ocs':[('settings','~/.ocs')], 'reminders-use':[('settings','~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use')], 'sflow':[('settings','~/.config/sflow')], 'switch-use':[('settings','~/.config/switch-use')],
     'wechat-use':[('chats','~/.wx-rs')],
 }
 # Labels the members register themselves. Any other job that merely calls a member is the user's own work.
@@ -1236,6 +1237,10 @@ def missing_step(name):
         rows=[d for d in data['devices'] if isinstance(d,dict)]
         if any(d.get('state')=='device' and not d.get('problem') for d in rows): return ''
         return 'allow-phone' if rows else 'connect-phone'
+    if name=='reminders-use':
+        code,data=probe_json([exe,'status','--json'])
+        access=data.get('status',{}).get('access')
+        return '' if access=='granted' else 'allow-reminders' if access else None
     if name=='bitwarden-use':
         if todo: return 'account'
         return 'unlock' if run([exe,'unlocked'],timeout=15)[0] else ''
@@ -1584,8 +1589,8 @@ def copy_matches(copy,source):
     return seen
 
 # Markers that hosts and installers write beside an unchanged skill: Claude Code's plugin cache lock
-# and the iphone-use installer's release stamp. They are not skill content.
-HASH_IGNORED=('.git','node_modules','__pycache__','.DS_Store','.in_use','.iphone-use-release')
+# and the release stamps of the iphone-use and reminders-use installers. They are not skill content.
+HASH_IGNORED=('.git','node_modules','__pycache__','.DS_Store','.in_use','.iphone-use-release','.reminders-use-release')
 
 
 def folder_hash(root):
