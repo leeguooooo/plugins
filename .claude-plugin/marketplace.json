@@ -324,12 +324,12 @@
     {
       "name": "memory-use",
       "description": "Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.",
-      "version": "0.10.1",
+      "version": "0.13.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/memory-use.git",
-        "ref": "v0.10.1"
+        "ref": "v0.13.0"
       },
       "homepage": "https://github.com/leeguooooo/memory-use",
       "skills": [
