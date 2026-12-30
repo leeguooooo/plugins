@@ -46,7 +46,7 @@ The plugin only carries the slash commands; the actual statusLine renderer is th
 
 ## The `*-use` family
 
-Agent-native CLIs that let coding agents drive real, logged-in surfaces — a browser, a phone, WeChat, Discord, a password vault, a private notes repo, the clipboard history — and talk to each other (`ocs`, from [open-cross-session](https://github.com/leeguooooo/open-cross-session)) or work through one multi-step workflow together (`sflow`, from [session-flow](https://github.com/leeguooooo/session-flow)). Each plugin ships the agent skill; the CLI binary self-installs on first use (GitHub Release, no npm, no token).
+Agent-native CLIs that let coding agents drive real, logged-in surfaces — a browser, a phone, WeChat, Discord, a password vault, a private notes repo, the clipboard history, Apple Reminders — and talk to each other (`ocs`, from [open-cross-session](https://github.com/leeguooooo/open-cross-session)) or work through one multi-step workflow together (`sflow`, from [session-flow](https://github.com/leeguooooo/session-flow)). Each plugin ships the agent skill; the CLI binary self-installs on first use (GitHub Release, no npm, no token).
 
 ## Upgrade the installed family
 
@@ -87,7 +87,7 @@ curl -fsSL https://raw.githubusercontent.com/leeguooooo/plugins/main/install-cli
 
 Without names it only lists what is not installed. `--all` installs every CLI this machine can run (iphone-use and switch-use need an iPhone or a homebrew Switch and are installed only by name).
 
-The uses: chrome-use cookie-use mail-use message-use paste-use thermo-use wechat-use discord-use iphone-use android-use profile-use memory-use ocs sflow bitwarden-use chatgpt-use image-use motion-use switch-use.
+The uses: chrome-use cookie-use mail-use message-use reminders-use paste-use thermo-use wechat-use discord-use iphone-use android-use profile-use memory-use ocs sflow bitwarden-use chatgpt-use image-use motion-use switch-use.
 
 **Codex and the ChatGPT desktop app.** Add the ones you want by name:
 
@@ -203,6 +203,14 @@ Email for AI agents — read, search, send and triage Gmail / QQ / 163 / any IMA
 iMessage & SMS for AI agents through macOS Messages — read, search, watch and send texts, and pull verification codes (短信验证码) out of incoming messages with `message-use code --wait`. Read-only database access; sending previews until confirmed.
 
 **Claude Code:** `/plugin install message-use@leeguooooo-plugins`
+
+---
+
+### [reminders-use](https://github.com/leeguooooo/reminders-use)
+
+Apple Reminders for AI agents — add, find, change and complete to-dos, and see what you ticked off, rescheduled or deleted (提醒事项、待办). Writes only to lists it made until you open another in its own window; the same key never makes a second to-do. EventKit only, one permission in its own name. macOS.
+
+**Claude Code:** `/plugin install reminders-use@leeguooooo-plugins`
 
 ---
 

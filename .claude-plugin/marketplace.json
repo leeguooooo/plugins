@@ -205,6 +205,26 @@
       "license": "MIT"
     },
     {
+      "name": "reminders-use",
+      "description": "Apple Reminders for AI agents — add, find, change and complete to-dos, and see what you ticked off, rescheduled or deleted (提醒事项、待办). Writes only to lists it made until you open another in its own window; the same key never makes a second to-do. EventKit only, one permission in its own name. macOS.",
+      "version": "0.2.0",
+      "category": "productivity",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/leeguooooo/reminders-use.git",
+        "ref": "v0.2.0"
+      },
+      "homepage": "https://github.com/leeguooooo/reminders-use",
+      "skills": [
+        "./skills/reminders-use"
+      ],
+      "strict": false,
+      "dependencies": [
+        "use-manager"
+      ],
+      "license": "MIT"
+    },
+    {
       "name": "paste-use",
       "description": "Pastyx clipboard history for AI agents — list, search and read what you copied (text, links, code, images with recognised text, files), re-copy an old clip, or put text on the clipboard. Reads the app's local database read-only (no sign-in, works offline); secret-looking values are masked by default. macOS and Windows.",
       "version": "0.1.5",

@@ -4,7 +4,7 @@
 # No names: updates the ones already picked (and the routing skill), adds nothing. --all: every use.
 # Every use is a git checkout under ~\.agents\use-family, linked into ~\.agents\skills with
 # directory junctions (no admin rights needed).
-# macOS-only uses (wechat-use, iphone-use, cookie-use, bitwarden-use, message-use) are skipped, and so are
+# macOS-only uses (wechat-use, iphone-use, cookie-use, bitwarden-use, message-use, reminders-use) are skipped, and so are
 # motion-use until it supports Windows and switch-use (macOS and Linux only).
 $ErrorActionPreference = 'Stop'
 $Base = if ($env:USE_FAMILY_DIR) { $env:USE_FAMILY_DIR } else { Join-Path $HOME '.agents\use-family' }

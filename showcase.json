@@ -298,6 +298,46 @@
       ]
     },
     {
+      "name": "reminders-use",
+      "group": "you",
+      "icon": "circle-check",
+      "colors": [
+        "#f08a4b",
+        "#c4541a"
+      ],
+      "title": {
+        "zh": "替你记待办",
+        "en": "Keeps your to-dos",
+        "ja": "やることを書きとめる",
+        "es": "Apunta tus pendientes"
+      },
+      "line": {
+        "zh": "记进苹果「提醒事项」，手机上也能看到",
+        "en": "In Apple Reminders, so your phone shows them too",
+        "ja": "Apple の「リマインダー」に入るので iPhone でも見られます",
+        "es": "En Recordatorios de Apple, también en tu móvil"
+      },
+      "needs": {
+        "zh": "系统会问一次「提醒事项」权限",
+        "en": "macOS asks once for access to Reminders",
+        "ja": "macOS が「リマインダー」へのアクセスを一度だけ確認します",
+        "es": "macOS pide una vez acceso a Recordatorios"
+      },
+      "sees": [
+        {
+          "zh": "它自己建的列表，和你同意打开的列表",
+          "en": "The lists it made, and those you let it open",
+          "ja": "自分で作ったリストと、開くことを許可したリスト",
+          "es": "Las listas que creó y las que le dejes abrir"
+        }
+      ],
+      "installs": [
+        "app",
+        "command",
+        "skill"
+      ]
+    },
+    {
       "name": "profile-use",
       "group": "you",
       "icon": "id-card",

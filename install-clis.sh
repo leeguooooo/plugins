@@ -15,7 +15,7 @@ RAW="${USE_FAMILY_RAW:-https://raw.githubusercontent.com/leeguooooo}"
 os=$(uname -s); arch=$(uname -m)
 names="android-use chrome-use cookie-use mail-use discord-use bitwarden-use chatgpt-use memory-use ocs image-use profile-use"
 case "$os" in MINGW*|MSYS*|CYGWIN*) ;; *) names="$names motion-use sflow" ;; esac  # motion-use, sflow: macOS and Linux only
-[ "$os" = Darwin ] && names="$names message-use paste-use thermo-use"
+[ "$os" = Darwin ] && names="$names message-use reminders-use paste-use thermo-use"
 # wechat-use's macOS installer stops with "Apple Silicon only" on Intel.
 [ "$os-$arch" = Darwin-arm64 ] && names="$names wechat-use"
 # Which uses to install is the user's choice: without names, only list them.
@@ -71,5 +71,6 @@ case " $done_list $skipped " in *" memory-use "*)
 esac
 case " $done_list " in *" mail-use "*) echo "next: add a mailbox: \`mail-use apple-mail import\` (takes Apple Mail's accounts) or \`mail-use account --help\`" ;; esac
 case " $done_list " in *" message-use "*) echo "next: give your terminal Full Disk Access so message-use can read Messages" ;; esac
+case " $done_list " in *" reminders-use "*) echo "next: reminders-use authorize   (macOS asks once for Reminders)" ;; esac
 case " $done_list " in *" discord-use "*) echo "next: set DISCORD_TOKEN (a bot token) for discord-use" ;; esac
 [ -z "$failed" ]

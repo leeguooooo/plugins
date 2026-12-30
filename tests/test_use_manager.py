@@ -432,6 +432,18 @@ class ManagerTests(unittest.TestCase):
         self.assertTrue((r/'bin/agent-browser').exists() and (r/'bin/abs').is_symlink())
 
     @unittest.skipIf(os.name=='nt','POSIX only')
+    def test_uninstall_takes_the_app_of_reminders_use_and_keeps_its_record(self):
+        self.member();r=self.root
+        app=r/'Library/Application Support/reminders-use/reminders-use.app/Contents/MacOS/reminders-use'
+        app.parent.mkdir(parents=True);app.write_text('x');(r/'bin/reminders-use').symlink_to(app)
+        record=r/'Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/state.json'
+        record.parent.mkdir(parents=True);record.write_text('{}')
+        done=u.uninstall('reminders-use',False)
+        self.assertTrue(done['ok'],done);self.assertEqual([k['kind'] for k in done['keep']],['settings'])
+        self.assertFalse(os.path.lexists(r/'bin/reminders-use') or (r/'Library/Application Support/reminders-use').exists())
+        self.assertTrue(record.exists())
+
+    @unittest.skipIf(os.name=='nt','POSIX only')
     def test_uninstall_stops_when_iphone_use_refuses(self):
         self.member();r=self.root
         (r/'.iphone-use/flows/app').mkdir(parents=True);(r/'.iphone-use/uninstall.sh').write_text('exit 1')
@@ -451,6 +463,13 @@ class ManagerTests(unittest.TestCase):
         out=io.StringIO()
         with contextlib.redirect_stdout(out): self.assertEqual(u.main(['uninstall','mail-use','--json']),2)
         self.assertIn('--dry-run',out.getvalue())
+
+    def test_readiness_of_reminders_use_is_its_permission(self):
+        for access,want in (('granted',(True,None)),('not_asked',(False,'allow-reminders')),('denied',(False,'allow-reminders')),(None,(None,None))):
+            text=json.dumps(dict(ok=True,status=dict(access=access))) if access else 'no answer'
+            with patch.object(u,'run',return_value=(0,text)),patch.object(u,'installed_cli',side_effect=lambda n:'/x/'+n):
+                row=u.readiness(['reminders-use'])[0]
+            self.assertEqual((row['ready'],row.get('step')),want)
 
     def test_readiness_names_the_next_step(self):
         answers={'extension':'{"data":{"connectedProfiles":[],"chromeExtension":null}}','doctor':'{"devices":[{"state":"unauthorized","problem":"x"}]}'}

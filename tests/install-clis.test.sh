@@ -46,7 +46,7 @@ echo "$out" | grep -q '^Not installed here:.* ocs' || fail "no names: ocs not li
 
 fresh; run x86_64 --all
 [ "$rc" = 0 ] || fail "Intel: exit $rc"
-for n in android-use chrome-use cookie-use mail-use discord-use bitwarden-use chatgpt-use memory-use ocs sflow image-use motion-use message-use paste-use thermo-use; do
+for n in android-use chrome-use cookie-use mail-use discord-use bitwarden-use chatgpt-use memory-use ocs sflow image-use motion-use message-use reminders-use paste-use thermo-use; do
   has "$n" || fail "Intel: $n not installed"
 done
 [ -f "$TMP/home/.agents/use-family/profile-use/SKILL.md" ] || fail "Intel: profile-use not installed"

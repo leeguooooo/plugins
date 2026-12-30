@@ -18,7 +18,7 @@ mkdir -p "$BASE" "$SKILLS"
 # Keep in step with .claude-plugin/marketplace.json.
 USES="chrome-use:skills/chrome-use cookie-use:skills/cookie-use iphone-use:skills/iphone-use android-use:skills/android-use
 mail-use:skills/mail-use wechat-use:. discord-use:skills/discord-use profile-use:. bitwarden-use:.
-chatgpt-use:. image-use:skills/image-use memory-use:. ocs=open-cross-session:skills/ocs sflow=session-flow:skills/sflow message-use:skills/message-use motion-use:.
+chatgpt-use:. image-use:skills/image-use memory-use:. ocs=open-cross-session:skills/ocs sflow=session-flow:skills/sflow message-use:skills/message-use reminders-use:skills/reminders-use motion-use:.
 paste-use:skills/paste-use thermo-use:skills/thermo-use switch-use:skills/switch-use"
 # Uses that ship a CLI on PATH (iphone-use runs as a daemon, profile-use as a script in its skill;
 # switch-use needs a homebrew Switch, so it is installed only by name).
@@ -27,7 +27,7 @@ CLIS="android-use chrome-use cookie-use mail-use discord-use bitwarden-use chatg
 repo_of() {  # repo_of <name>: the GitHub repo a use lives in
   case "$1" in ocs) echo open-cross-session ;; sflow) echo session-flow ;; *) echo "$1" ;; esac
 }
-[ "$(uname -s)" = Darwin ] && CLIS="$CLIS message-use paste-use thermo-use"
+[ "$(uname -s)" = Darwin ] && CLIS="$CLIS message-use reminders-use paste-use thermo-use"
 # sflow drives tmux sessions: macOS and Linux.
 case "$(uname -s)" in Darwin|Linux) CLIS="$CLIS sflow" ;; esac
 # wechat-use's macOS installer stops with "Apple Silicon only" on Intel, so don't suggest it there.
