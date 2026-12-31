@@ -23,12 +23,12 @@
     {
       "name": "claude-statusbar",
       "description": "Claude Code status-line monitor with 5h/7d usage, reset timers, per-segment colors and a macOS HUD. Optional cached network observations and local custom-endpoint notices preserve unknown and last-known states without predicting account suspension. cs doctor links to IP Check and Thermo for explicit detailed checks. Install the cs CLI through GitHub Release binaries.",
-      "version": "3.57.1",
+      "version": "3.58.0",
       "category": "monitoring",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/claude-code-usage-bar.git",
-        "ref": "v3.57.1"
+        "ref": "v3.58.0"
       },
       "homepage": "https://github.com/leeguooooo/claude-code-usage-bar",
       "license": "MIT"
@@ -287,12 +287,12 @@
     {
       "name": "wechat-use",
       "description": "WeChat CLI and MCP for macOS Apple Silicon and experimental Windows x64. Windows includes a standalone runtime without system Python; macOS also supports HTTP Bridge and Wechaty.",
-      "version": "1.19.51",
+      "version": "1.19.52",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/wechat-use.git",
-        "ref": "v1.19.51"
+        "ref": "v1.19.52"
       },
       "homepage": "https://github.com/leeguooooo/wechat-use",
       "strict": true,
@@ -344,12 +344,12 @@
     {
       "name": "ocs",
       "description": "open-cross-session — AI coding agents talking to each other: Claude Code, Codex and Pi sessions on this machine, and on paired machines on the same LAN over a mutually authenticated, encrypted link. Message, wake, delegate, get notified when a peer goes idle. One static binary, no server.",
-      "version": "0.9.58",
+      "version": "0.9.59",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/open-cross-session.git",
-        "ref": "v0.9.58"
+        "ref": "v0.9.59"
       },
       "homepage": "https://github.com/leeguooooo/open-cross-session",
       "skills": [
