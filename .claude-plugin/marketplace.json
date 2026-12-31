@@ -287,12 +287,12 @@
     {
       "name": "wechat-use",
       "description": "WeChat CLI and MCP for macOS Apple Silicon and experimental Windows x64. Windows includes a standalone runtime without system Python; macOS also supports HTTP Bridge and Wechaty.",
-      "version": "1.19.54",
+      "version": "1.19.56",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/wechat-use.git",
-        "ref": "v1.19.54"
+        "ref": "v1.19.56"
       },
       "homepage": "https://github.com/leeguooooo/wechat-use",
       "strict": true,
@@ -384,12 +384,12 @@
     {
       "name": "bitwarden-use",
       "description": "Bitwarden/Vaultwarden CLI with an ssh-agent-style background agent and FIDO2 passkey extraction — headless passkey logins, vault lookups, and a built-in SSH agent.",
-      "version": "0.12.9",
+      "version": "0.13.0",
       "category": "security",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/bitwarden-use.git",
-        "ref": "v0.12.9"
+        "ref": "v0.13.0"
       },
       "homepage": "https://github.com/leeguooooo/bitwarden-use",
       "skills": [
