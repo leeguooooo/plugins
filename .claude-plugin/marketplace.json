@@ -167,12 +167,12 @@
     {
       "name": "mail-use",
       "description": "Email for AI agents — read, search, send and triage Gmail / QQ / 163 / any IMAP from the CLI or MCP. Part of the *-use family.",
-      "version": "4.1.1",
+      "version": "4.3.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/mail-use.git",
-        "ref": "v4.1.1"
+        "ref": "v4.3.0"
       },
       "homepage": "https://github.com/leeguooooo/mail-use",
       "skills": [
@@ -287,12 +287,12 @@
     {
       "name": "wechat-use",
       "description": "WeChat CLI and MCP for macOS Apple Silicon and experimental Windows x64. Windows includes a standalone runtime without system Python; macOS also supports HTTP Bridge and Wechaty.",
-      "version": "1.19.52",
+      "version": "1.19.54",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/wechat-use.git",
-        "ref": "v1.19.52"
+        "ref": "v1.19.54"
       },
       "homepage": "https://github.com/leeguooooo/wechat-use",
       "strict": true,
@@ -324,12 +324,12 @@
     {
       "name": "memory-use",
       "description": "Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.",
-      "version": "0.13.2",
+      "version": "0.15.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/memory-use.git",
-        "ref": "v0.13.2"
+        "ref": "v0.15.0"
       },
       "homepage": "https://github.com/leeguooooo/memory-use",
       "skills": [
@@ -344,12 +344,12 @@
     {
       "name": "ocs",
       "description": "open-cross-session — AI coding agents talking to each other: Claude Code, Codex and Pi sessions on this machine, and on paired machines on the same LAN over a mutually authenticated, encrypted link. Message, wake, delegate, get notified when a peer goes idle. One static binary, no server.",
-      "version": "0.9.59",
+      "version": "0.9.63",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/open-cross-session.git",
-        "ref": "v0.9.59"
+        "ref": "v0.9.63"
       },
       "homepage": "https://github.com/leeguooooo/open-cross-session",
       "skills": [
