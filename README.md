@@ -256,7 +256,7 @@ Safely fill registration, signup, checkout, banking, KYC, and onboarding forms f
 
 ### [memory-use](https://github.com/leeguooooo/memory-use)
 
-Portable long-term memory for AI coding agents — Markdown notes in a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.
+Portable long-term memory for AI coding agents — Markdown notes on your computer, or synced through a private git repo you own. Recall before work, write back after, background autosync, secret-scan hook, one-line new-computer setup.
 
 **Claude Code:** `/plugin install memory-use@leeguooooo-plugins`
 
