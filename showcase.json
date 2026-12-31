@@ -277,12 +277,6 @@
         "ja": "別のセッションや別のパソコンでも覚えています",
         "es": "Sigue ahí en otra sesión o en otro equipo"
       },
-      "needs": {
-        "zh": "要一个你自己的私有仓库放笔记",
-        "en": "Needs a private repository of yours for the notes",
-        "ja": "メモを置く自分の非公開リポジトリが必要です",
-        "es": "Necesita un repositorio privado tuyo para las notas"
-      },
       "sees": [
         {
           "zh": "你让它记下的笔记",
