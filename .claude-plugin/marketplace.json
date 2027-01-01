@@ -54,12 +54,12 @@
     {
       "name": "chrome-use",
       "description": "Browser automation CLI for AI agents — drive a real, logged-in Chrome with snapshot/@ref structured reads, stealth, and multi-agent tab isolation. The skill teaches agents the CLI; an MCP server mode (chrome-use mcp) covers no-shell hosts.",
-      "version": "1.7.14",
+      "version": "1.7.15",
       "category": "development",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/chrome-use.git",
-        "ref": "v1.7.14"
+        "ref": "v1.7.15"
       },
       "homepage": "https://github.com/leeguooooo/chrome-use",
       "skills": [
@@ -167,12 +167,12 @@
     {
       "name": "mail-use",
       "description": "Email for AI agents — read, search, send and triage Gmail / QQ / 163 / any IMAP from the CLI or MCP. Part of the *-use family.",
-      "version": "4.3.0",
+      "version": "4.4.0",
       "category": "productivity",
       "source": {
         "source": "url",
         "url": "https://github.com/leeguooooo/mail-use.git",
-        "ref": "v4.3.0"
+        "ref": "v4.4.0"
       },
       "homepage": "https://github.com/leeguooooo/mail-use",
       "skills": [
