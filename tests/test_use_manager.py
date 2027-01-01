@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -302,6 +303,31 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual([x['status'] for x in result['items']],['failed','updated'])
         self.assertIn(['mail-use','upgrade'],calls)
         self.assertTrue((u.STATE/'last-report.json').exists())
+
+    def test_copy_of_a_release_that_no_plugin_cache_holds_is_refreshed(self):
+        home=Path(tempfile.mkdtemp());self.addCleanup(shutil.rmtree,home,True)
+        copy,new=home/'copy',home/'new'
+        for d,text in ((copy,'released'),(new,'newer')): d.mkdir();(d/'SKILL.md').write_text(text)
+        latest={'ocs':[dict(path=str(new),hash=u.folder_hash(new),version='1.0.3')]}
+        item=dict(name='ocs',channel='skill',status='manual',path=str(copy))
+        def go(published,**more):
+            report=dict(items=[dict(name='ocs',channel='cli',status='updated',before='1.0.1',after='1.0.3')]);asked=[]
+            def fetch(url):
+                asked.append(url)
+                if published and '/v1.0.1/skills/ocs/' in url: return b'released'
+                raise OSError('404')
+            with patch.object(u,'canonical_sources',return_value=latest),patch.object(u,'installed_cli',return_value=None),patch.object(u,'fetch',side_effect=fetch):
+                u.refresh_copies(report,[dict(item)],{},['ocs'],False,**more)
+            return report['items'][1],asked
+        row,_=go(False)
+        self.assertEqual((row['status'],(copy/'SKILL.md').read_text()),('manual','released'))
+        row,_=go(True)
+        self.assertEqual((row['status'],(copy/'SKILL.md').read_text()),('updated','newer'))
+        (copy/'SKILL.md').write_text('mine')
+        self.assertEqual(go(True)[0]['status'],'manual')
+        row,asked=go(False,replace=True)
+        self.assertEqual((row['status'],asked,(copy/'SKILL.md').read_text()),('updated',[],'newer'))
+        self.assertEqual((Path(row['backup'])/'SKILL.md').read_text(),'mine')
 
     def test_zero_exit_without_version_update_is_failure(self):
         report={'items':[],'json':True}
@@ -784,13 +810,13 @@ class ManagerTests(unittest.TestCase):
         latest={'ocs':[{'path':str(new),'hash':u.folder_hash(new),'version':'2.0.0'}]}
         item=dict(name='ocs',path=str(target),channel='skill',status='manual')
         report={'items':[],'json':True}
-        with patch.object(u,'canonical_sources',return_value=latest):u.refresh_copies(report,[dict(item)],baseline,['ocs'],False)
+        with patch.object(u,'canonical_sources',return_value=latest),patch.object(u,'published_skill',return_value=False):u.refresh_copies(report,[dict(item)],baseline,['ocs'],False)
         self.assertEqual((target/'SKILL.md').read_text(encoding='utf-8'),'new')
         self.assertEqual(report['items'][0]['status'],'updated')
         self.assertEqual((Path(report['items'][0]['backup'])/'SKILL.md').read_text(encoding='utf-8'),'old')
         (target/'SKILL.md').write_text('my own edits')
         report={'items':[],'json':True}
-        with patch.object(u,'canonical_sources',return_value=latest):u.refresh_copies(report,[dict(item)],baseline,['ocs'],False)
+        with patch.object(u,'canonical_sources',return_value=latest),patch.object(u,'published_skill',return_value=False):u.refresh_copies(report,[dict(item)],baseline,['ocs'],False)
         self.assertEqual(report['items'][0]['status'],'manual')
         self.assertEqual((target/'SKILL.md').read_text(encoding='utf-8'),'my own edits')
 
@@ -801,11 +827,11 @@ class ManagerTests(unittest.TestCase):
         latest={'message-use':[{'path':str(source),'hash':u.folder_hash(source),'version':'0.1.2'}]}
         item=dict(name='message-use',path=str(target),channel='skill',status='manual')
         report={'items':[],'json':True}
-        with patch.object(u,'canonical_sources',return_value=latest):u.refresh_copies(report,[dict(item)],{},['message-use'],False)
+        with patch.object(u,'canonical_sources',return_value=latest),patch.object(u,'published_skill',return_value=False):u.refresh_copies(report,[dict(item)],{},['message-use'],False)
         self.assertEqual(report['items'][0]['status'],'current')
         (target/'SKILL.md').write_text('my own edits')
         report={'items':[],'json':True}
-        with patch.object(u,'canonical_sources',return_value=latest):u.refresh_copies(report,[dict(item)],{},['message-use'],False)
+        with patch.object(u,'canonical_sources',return_value=latest),patch.object(u,'published_skill',return_value=False):u.refresh_copies(report,[dict(item)],{},['message-use'],False)
         self.assertEqual(report['items'][0]['status'],'manual')
         self.assertEqual((target/'SKILL.md').read_text(encoding='utf-8'),'my own edits')
 

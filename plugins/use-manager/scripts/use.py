@@ -150,6 +150,7 @@ TEXT={
     'help_names':('optional family members; default: all installed members','可选的成员名称，默认处理所有已安装成员'),
     'help_check':('check versions without running upgrades','仅检查版本，不执行升级'),
     'help_json':('write stable machine-readable JSON','输出字段稳定的机器可读 JSON'),
+    'help_replace_copies':('also replace skill copies that were changed; the old ones are kept as a backup','改过的技能副本也换成原版，旧的留一份备份'),
     'help_verbose':('show every channel result and preserved path','显示各渠道结果和保留目录'),
     'help_report':('read the last result without running another upgrade','查看上次结果，不重新执行升级'),
     'help_manager_report':('read the last manager self-upgrade result','查看上次管理器自身升级的结果'),
@@ -1002,13 +1003,13 @@ def unchanged_skill(name,path,sources):
     except OSError: return False
 
 
-def published_skill(name,path):
+def published_skill(name,path,versions=()):
     # Some installers copy the skill without leaving a mark: then ask the owner's repository whether every
-    # file is still what it published, for the installed version or for today's.
+    # file is still what it published, for the installed version, for the given ones or for today's.
     files=[p for p in sorted(path.rglob('*')) if p.is_file() and not any(part in HASH_IGNORED for part in p.relative_to(path).parts)]
     if not files or len(files)>60 or not (path/'SKILL.md').is_file(): return False
     exe=installed_cli(name);have=cli_version(exe) if exe else None
-    for ref in (['v'+have] if have else [])+['main']:
+    for ref in list(dict.fromkeys('v'+v for v in (have,*versions) if v))+['main']:
         for folder in ('skills/'+name+'/',''):
             base=f'https://raw.githubusercontent.com/leeguooooo/{REPOS.get(name,name)}/{ref}/{folder}'
             try:
@@ -1654,7 +1655,7 @@ def canonical_sources(names,inventory=None):
     return result
 
 
-def refresh_copies(report,items,baseline,names,check):
+def refresh_copies(report,items,baseline,names,check,replace=False):
     import uuid
     records=read(STATE/'copied-skills.json')
     if check:
@@ -1680,7 +1681,10 @@ def refresh_copies(report,items,baseline,names,check):
             selected_version=version(selected.get('version'))
             if old_version and selected_version and tuple(map(int,old_version.split('.')))>tuple(map(int,selected_version.split('.'))):
                 item['reason']='newer managed skill retained';report['items'].append(item);continue
-            if current not in known:
+            # The plugin cache need not hold the release that an installer copied from: a copy that is byte for
+            # byte what the owner published is not the user's work either.
+            before=[i.get('before') for i in report['items'] if i.get('channel')=='cli' and i.get('name')==item['name']]
+            if current not in known and not replace and not published_skill(item['name'],path,before):
                 item['reason']='local copy differs from known owner baseline; preserved';report['items'].append(item);continue
             if check:
                 item.update(status='available',before=old_version,target=selected_version)
@@ -1826,7 +1830,7 @@ def upgrade(args):
         else:
             report['items'].extend(dict(name=e['key'],channel='plugin',status='installed',before=e.get('version')) for e in plugin_entries() if e['key'].split('@')[0] in plugin_names(names))
         progress(report,tr('verify'))
-        refresh_copies(report,unmanaged,copy_baselines,names,args.check)
+        refresh_copies(report,unmanaged,copy_baselines,names,args.check,getattr(args,'replace_copies',False))
         # Preserve the nonzero exit for unresolved work. Surface verified
         # progress separately so one failed channel cannot obscure the rest.
         counts={}
@@ -2149,6 +2153,7 @@ def main(argv=None):
         command.add_argument('names',nargs='*',help=tr('help_names') if command is family else argparse.SUPPRESS)
         command.add_argument('--check',action='store_true',help=tr('help_check'));command.add_argument('--json',action='store_true',help=tr('help_json'))
         command.add_argument('--automatic',action='store_true',help=argparse.SUPPRESS);command.add_argument('--context',help=argparse.SUPPRESS)
+        command.add_argument('--replace-copies',action='store_true',help=tr('help_replace_copies'))
         command.add_argument('--verbose',action='store_true',help=tr('help_verbose'))
     rp=commands.add_parser('report',help=tr('help_report'))
     rp.add_argument('--json',action='store_true',help=tr('help_json'));rp.add_argument('--verbose',action='store_true',help=tr('help_verbose'))

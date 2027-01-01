@@ -198,7 +198,10 @@ attention items; the worker never accepts a newly displayed marketplace command 
 - **Skills:** only clean Git checkouts are pulled with `--ff-only`. Dirty or modified copies
   are preserved and reported for attention. An unmodified copy that matches a known installed
   plugin snapshot can be refreshed with a retained backup; its baseline is then tracked by the
-  manager. Copies without a verifiable owner baseline remain manual. Installer-owned skills
+  manager. A copy that no snapshot knows is compared with what the owner's repository
+  published for the version before and after the upgrade, and for today's. Copies that match
+  none of these remain manual; `--replace-copies` replaces them as well, with a backup under
+  the manager's state directory. Installer-owned skills
   stay with their CLI. Check mode compares copies against installed sources without
   rewriting files, backups or baseline records.
 - **Claude:** only installed family plugin IDs and scopes are updated. Marketplace refreshes
